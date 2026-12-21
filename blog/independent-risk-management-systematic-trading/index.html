@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent risk management in trading | Swartberg Capital</title>
+<meta name="description" content="How Swartberg Capital separates risk management from research and implementation in systematic trading, with preset limits and human oversight.">
+<link rel="canonical" href="https://swartbergcapital.com/blog/independent-risk-management-systematic-trading/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Swartberg Capital">
+<meta property="og:locale" content="en_ZA">
+<meta property="og:title" content="Independent risk management in trading | Swartberg Capital">
+<meta property="og:description" content="How Swartberg Capital separates risk management from research and implementation in systematic trading, with preset limits and human oversight.">
+<meta property="og:url" content="https://swartbergcapital.com/blog/independent-risk-management-systematic-trading/">
+<meta property="og:image" content="https://swartbergcapital.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Swartberg Capital wordmark">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Swartberg Capital","url":"https://swartbergcapital.com/","logo":"https://swartbergcapital.com/icon.svg","description":"Private systematic research and trading firm based in South Africa. Not an authorised financial services provider under the Financial Advisory and Intermediary Services Act, 2002 (Act 37 of 2002), and not registered with the Financial Sector Conduct Authority.","address":{"@type":"PostalAddress","addressCountry":"ZA"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Independent risk management in systematic trading","description":"How Swartberg Capital separates risk management from research and implementation in systematic trading, with preset limits and human oversight.","url":"https://swartbergcapital.com/blog/independent-risk-management-systematic-trading/","inLanguage":"en-ZA","publisher":{"@type":"Organization","name":"Swartberg Capital","url":"https://swartbergcapital.com/"}}</script>
+<style>
+@font-face { font-family: "Archivo"; src: url(/fonts/archivo-var.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Archivo Fallback"; src: local("Helvetica Neue"), local("Arial"); size-adjust: 98%; ascent-override: 92%; descent-override: 22%; line-gap-override: 0%; }
+
+:root {
+  --ink: #000000; --ink-2: #333333; --slate: #656560; --mute: #9b9b91;
+  --paper: #ffffff; --paper-warm: #f5f5eb; --paper-2: #fafaf4; --line: #d7d7cd; --line-dark: #333333;
+  --accent: #00cfba; --amber: #ffce00;
+  --fg-dim: #d9d9d3; --fg-dim-2: #9b9b91;
+  --display: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--display);
+  --max: 1120px; --gutter: 20px;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px; --s7: 128px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--sans); font-stretch: 100%; -webkit-font-smoothing: antialiased; }
+.mono, table, .fact .n, .k { font-variant-numeric: tabular-nums; }
+a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+p { margin: 0; max-width: 68ch; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+figure { margin: 0; }
+svg { display: block; }
+svg[hidden] { display: none; }   /* the wordmark symbol: the rule above would otherwise override the hidden attribute */
+
+h1, h2, h3 { margin: 0; color: var(--ink); text-wrap: balance; }
+h1 { font: 800 clamp(2.6rem, 5.6vw, 4.6rem)/1.02 var(--display); font-stretch: 80%; letter-spacing: -0.02em; max-width: 16ch; }
+h2 { font: 700 clamp(1.9rem, 3.4vw, 2.8rem)/1.1 var(--display); font-stretch: 88%; letter-spacing: -0.02em; max-width: 24ch; }
+h3 { font: 700 1.35rem/1.25 var(--display); letter-spacing: -0.015em; }
+.lede { font-size: 1.25rem; line-height: 1.45; color: var(--ink-2); max-width: 52ch; }
+.lead { font-size: 1.1rem; line-height: 1.5; color: var(--slate); max-width: 60ch; }
+.small { font-size: 0.875rem; color: var(--slate); }
+.eyebrow { margin: 0; font: 600 0.78rem/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); display: flex; align-items: center; gap: 8px; max-width: none; }
+.eyebrow::before { content: ""; width: 12px; height: 12px; background: var(--accent); flex: none; }
+.page--research .eyebrow::before { background: var(--amber); }
+
+.wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+section { padding-block: var(--s6); }
+section:not([class*="surface"]):not(.band-ink) + section:not([class*="surface"]):not(.band-ink) { border-top: 1px solid var(--line); }
+.section-link { margin-top: var(--s4); }
+.surface-warm { background: var(--paper-warm); }
+.surface-warm-2 { background: var(--paper-2); }
+.section-head { display: grid; gap: var(--s2); max-width: 60ch; }
+.section-head .lead, .section-head .lede { margin-top: var(--s1); }
+.stack > * + * { margin-top: var(--gap, var(--s2)); }
+.grid { display: grid; gap: 48px 40px; }
+main [id] { scroll-margin-top: 80px; }
+
+/* skip link and header */
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 30; background: var(--ink); color: var(--paper); padding: 10px 14px; text-decoration: none; }
+.skip:focus { left: 16px; }
+.site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 64px; }
+.site-header nav { min-width: 0; }
+.brand { display: inline-flex; color: var(--ink); text-decoration: none; }
+.brand svg { height: 22px; width: auto; }
+.menu { display: flex; gap: 4px; }
+.menu a { display: block; padding: 20px 12px; font: 500 0.88rem/1 var(--sans); color: var(--ink); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.menu a .short { display: none; }
+.menu a:hover { border-bottom-color: var(--slate); }
+.menu a[aria-current="page"] { border-bottom-color: var(--ink); font-weight: 600; }
+
+/* hero: the identity statement left, the two sourced facts composed against it on the right */
+.hero { padding-block: var(--s6) var(--s5); }
+.hero .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s5) var(--s6); align-items: end; }
+.hero .lede { margin-top: var(--s3); }
+.hero .btn { margin-top: var(--s4); }
+.btn { display: inline-block; background: var(--ink); color: var(--paper); font: 600 0.92rem/1 var(--sans); padding: 15px 24px; border: 1px solid var(--ink); text-decoration: none; }
+.btn:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.facts { display: grid; gap: var(--s4); border-top: 1px solid var(--ink); padding-top: var(--s3); }
+.fact .n { display: block; font: 800 clamp(2.4rem, 4vw, 3.4rem)/1 var(--display); font-stretch: 80%; letter-spacing: -0.02em; }
+.fact .l { display: block; margin-top: var(--s1); color: var(--slate); font-size: 0.9rem; max-width: 24ch; }
+.facts-source { font-size: 0.78rem; color: var(--slate); }
+
+/* two-column statement blocks */
+.two { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s4) var(--s5); align-items: start; }
+.two .section-head { position: sticky; top: 88px; }
+.two.contact .section-head { position: static; }
+.two .body { max-width: 60ch; }
+
+/* numbered principles (home) */
+.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; border-top: 1px solid var(--ink); margin-top: var(--s4); }
+.principle { padding-top: var(--s3); display: flex; flex-direction: column; }
+.principle + .principle { border-left: 1px solid var(--line); margin-left: -20px; padding-left: 20px; }
+.principle .k { font: 700 2.2rem/1 var(--display); font-stretch: 80%; color: var(--slate); }
+.principle h3 { margin-top: var(--s2); }
+.principle p { margin-top: 12px; }
+.principle .more { margin-top: auto; padding-top: var(--s3); align-self: flex-start; }
+
+/* learn-more links */
+.more { font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--ink); }
+.more::after { content: "\2192"; margin-left: 0.35em; display: inline-block; transition: transform 150ms; }
+.more:hover { color: var(--ink-2); border-bottom-width: 2px; }
+.more:hover::after { transform: translateX(3px); }
+
+/* statement bands: the home statement, and the technology block on How we work */
+.band-ink { background: var(--ink); color: var(--paper); padding-block: var(--s6); }
+.statement { font: 500 clamp(1.6rem, 3vw, 2.5rem)/1.2 var(--display); font-stretch: 88%; letter-spacing: -0.015em; max-width: 30ch; color: var(--paper); text-wrap: balance; }
+.band-ink .closer { margin-top: var(--s3); color: var(--fg-dim); font-size: 1rem; }
+.band-ink .eyebrow { color: var(--paper); }
+.band-ink h2 { color: var(--paper); margin-top: var(--s2); }
+.band-ink .band-body { margin-top: var(--s3); color: var(--fg-dim); font-size: 1.15rem; line-height: 1.5; max-width: 60ch; }
+
+/* figure 1 */
+.figure-band .book { margin-top: var(--s4); border-top: 1px solid var(--ink); padding-top: var(--s3); }
+/* placeholder heights measured on 9 October 2026 (embed-only public build, buttons wrapping on phones): 1461px at 375px wide,
+   1079px at 700px, 1032px at 800px, 1206px at 1000px, 1244px at 1280px; site.js corrects them when the frame reports its height */
+#book-embed { display: block; width: 100%; height: 1480px; border: 0; background: transparent; }
+@media (min-width: 700px) { #book-embed { height: 1040px; } }
+@media (min-width: 1000px) { #book-embed { height: 1240px; } }
+figcaption { margin-top: var(--s2); font-size: 0.85rem; line-height: 1.5; color: var(--slate); max-width: 68ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.book-fallback { font-size: 0.95rem; color: var(--ink-2); padding: var(--s3) 0; }
+.book.unavailable #book-embed { display: none; }
+.book.unavailable .book-fallback[hidden] { display: block; }
+.figure-band .more { display: inline-block; margin-top: var(--s3); }
+
+/* numbered rows: the gates */
+.steps { margin-top: var(--s4); }
+.step { display: grid; grid-template-columns: 96px 1fr; gap: var(--s4); padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top-color: var(--ink); }
+.step .k { font: 800 2.4rem/1 var(--display); font-stretch: 80%; color: var(--slate); }
+.step h2, .step h3 { margin: 0; font: 700 1.35rem/1.25 var(--display); letter-spacing: -0.015em; }
+.step p { margin-top: 12px; max-width: 62ch; }
+
+/* figure 2: the six gates, an HTML grid on one ink rule */
+.gates-figure { margin-top: var(--s4); }
+.gates { display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+.gates::before { content: ""; position: absolute; left: 0; right: 0; top: 16px; border-top: 1px solid var(--ink); }
+.gates a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; text-decoration: none; color: var(--slate); padding-bottom: 4px; }
+.gates .sq { width: 32px; height: 32px; border: 1px solid var(--ink); background: var(--paper); display: grid; place-items: center; font: 700 0.875rem/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.gates .t { font: 600 0.7rem/1.3 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; max-width: 12ch; }
+.gates a:hover .sq, .gates a:focus-visible .sq { background: var(--ink); color: var(--paper); }
+.gates a:hover .t, .gates a:focus-visible .t { color: var(--ink); }
+
+/* research notes */
+.notes { margin-top: var(--s4); }
+.note-row { display: grid; grid-template-columns: 160px 1fr; gap: var(--s4); padding: 28px 0; border-top: 1px solid var(--line); }
+.note-row.no-meta { grid-template-columns: 1fr; }
+.note-row:first-child { border-top-color: var(--ink); }
+.note-row .meta { font-size: 0.78rem; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate); padding-top: 6px; }
+.note-row h2, .note-row h3 { font: 700 1.35rem/1.25 var(--display); letter-spacing: -0.015em; }
+.note-row p { margin-top: var(--s1); max-width: 64ch; }
+.note-row .more { display: inline-block; margin-top: 4px; padding-block: 10px; font-size: 0.95rem; }
+.notes-legal { margin-top: var(--s4); font-size: 0.85rem; color: var(--slate); }
+
+/* ruled lists: principals, learn more, page end */
+.rule-list { margin-top: var(--s4); border-top: 1px solid var(--ink); }
+.rule-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.rule-list .role { color: var(--slate); font-size: 0.92rem; }
+.rule-list .name { font-weight: 600; font-size: 1.1rem; }
+.explore .rule-list li, .page-end .rule-list li { padding: 0; }
+.explore .rule-list a, .page-end .rule-list a { display: block; width: 100%; padding: 20px 0; font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.explore .rule-list a::after, .page-end .rule-list a::after { content: "\2192"; margin-left: 0.35em; font-weight: 400; }
+.page-end .rule-list { margin-top: 0; }
+
+/* definition list: the standards */
+.defs { margin-top: var(--s4); border-top: 1px solid var(--ink); }
+.defs > div { display: grid; grid-template-columns: 200px 1fr; gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.defs dt { font-weight: 600; color: var(--ink); }
+.defs dd { margin: 0; max-width: 60ch; }
+
+/* tables: structured research notes and methodology comparisons */
+.data-table { width: 100%; border-collapse: collapse; margin-top: var(--s4); border-top: 1px solid var(--ink); font-size: 0.95rem; }
+.data-table th, .data-table td { text-align: left; vertical-align: top; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); }
+.data-table th { font: 600 0.78rem/1.3 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); }
+.data-table td:first-child { font-weight: 600; color: var(--ink); }
+
+/* aside: the name */
+.aside { border-top: 1px solid var(--ink); padding-top: var(--s3); max-width: 60ch; font-size: 0.95rem; color: var(--ink-2); }
+.aside h3 { font-size: 1.1rem; margin-bottom: var(--s1); }
+
+/* contact */
+.people { border-top: 1px solid var(--ink); }
+.people li { display: grid; gap: 4px; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.people .name { font-weight: 600; font-size: 1.1rem; }
+.people .role { color: var(--slate); font-size: 0.9rem; }
+.people a { display: inline-block; padding-block: 10px; justify-self: start; }
+.contact-note { margin-top: var(--s3); font-size: 0.875rem; color: var(--slate); }
+.contact-legal { margin-top: var(--s2); font-size: 0.875rem; color: var(--slate); }
+
+/* footer */
+.site-footer { background: var(--ink); color: var(--fg-dim); padding-block: var(--s6); font-size: 0.88rem; }
+.site-footer .brand svg { color: var(--paper); }
+.site-footer .tag { margin-top: 12px; color: var(--fg-dim-2); font-size: 0.85rem; }
+.site-footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--s4); }
+.site-footer h2 { font: 600 0.78rem/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); max-width: none; }
+.site-footer .cols ul { margin-top: var(--s1); display: grid; gap: 2px; justify-items: start; }
+.site-footer .cols a { display: inline-block; padding-block: 10px; color: var(--fg-dim); text-decoration: none; }
+.site-footer .cols a:hover { color: var(--paper); text-decoration: underline; }
+.site-footer .legal { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line-dark); display: grid; gap: var(--s2); }
+.site-footer .legal p { max-width: 80ch; font-size: 0.82rem; line-height: 1.55; }
+.site-footer .legal b { color: var(--paper); font-weight: 600; }
+.site-footer .copy { margin-top: var(--s4); font-size: 0.78rem; color: var(--fg-dim-2); }
+
+/* focus, motion, print */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.band-ink :focus-visible, .site-footer :focus-visible { outline-color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  :root { --paper-warm: #fff; --paper-2: #fff; }
+  .site-header, .skip, .btn, .book, .gates-figure, .band-ink, .explore, .page-end { display: none !important; }
+  body { font-size: 11pt; }
+  section { break-inside: avoid; padding-block: 24pt; }
+  .two .section-head { position: static; }
+  .hero .wrap { display: block; }
+  .site-footer { background: #fff; color: #000; }
+  .site-footer a, .site-footer b, .site-footer h2 { color: #000; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+}
+
+/* responsive */
+@media (max-width: 900px) {
+  .gates-figure { display: none; }
+}
+@media (max-width: 800px) {
+  section { padding-block: var(--s5); }
+  .hero { padding-block: var(--s5) var(--s5); }
+  .hero .wrap { grid-template-columns: 1fr; gap: var(--s5); }
+  .grid { gap: var(--s4); }
+  .two { grid-template-columns: 1fr; gap: var(--s3); }
+  .two .section-head { position: static; }
+  .facts { gap: var(--s3); }
+  .principles { grid-template-columns: 1fr; gap: 0; }
+  .principle { padding-bottom: var(--s3); }
+  .principle + .principle { border-left: 0; margin-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .principle .more { margin-top: var(--s2); padding-top: 0; }
+  .step { grid-template-columns: 56px 1fr; gap: var(--s3); padding: var(--s3) 0; }
+  .step .k { font-size: 1.8rem; }
+  .note-row { grid-template-columns: 1fr; gap: var(--s1); }
+  .defs > div { grid-template-columns: 1fr; gap: var(--s1); }
+  .site-header .wrap { min-height: 56px; gap: var(--s2); }
+  .site-header nav { flex: 1 1 auto; }
+  .menu > li:first-child { margin-left: auto; }
+  .menu { gap: 0; overflow-x: auto; scrollbar-width: none; }   /* a safety net on the narrowest phones; nothing overflows at 375px */
+  .menu::-webkit-scrollbar { display: none; }
+  .menu a { padding: 18px 10px; font-size: 0.84rem; }
+  .site-footer .cols { grid-template-columns: 1fr 1fr; }
+  .site-footer .cols > :first-child { grid-column: 1 / -1; }
+}
+/* phone header: owner's mobile requirements of 9 October 2026 (one sticky row under 56px, wordmark plus the four short labels) */
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+  .site-header .wrap { min-height: 55px; }
+  .brand svg { height: 20px; }
+  .menu a { padding: 18px 6px; font-size: 0.78rem; }
+  .menu a .long { display: none; }
+  .menu a .short { display: inline; }
+  .lede { font-size: 1.15rem; }
+  .aside { font-size: 1rem; }
+}
+@media (max-width: 520px) { .site-footer .cols { grid-template-columns: 1fr; } }
+
+/* burger menu: phones and small tablets (owner's request, 12 October 2026); without script the inline menu stays */
+.menu-toggle { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 800px) {
+  .site-header .wrap { position: relative; }
+  .brand svg { height: 21px; }
+  .site-header.has-toggle .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-right: -12px; background: none; border: 0; color: var(--ink); cursor: pointer; }
+  .menu-toggle .bars { display: grid; gap: 6px; width: 24px; }
+  .menu-toggle .bars i { display: block; height: 2px; background: currentColor; transition: transform .2s, opacity .2s; }
+  .site-header.open .menu-toggle .bars i:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .site-header.open .menu-toggle .bars i:nth-child(2) { opacity: 0; }
+  .site-header.open .menu-toggle .bars i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  .menu-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+  .site-header.has-toggle nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .site-header.has-toggle.open nav { display: block; }
+  .site-header.has-toggle .menu { flex-direction: column; overflow: visible; padding-block: var(--s1) var(--s2); }
+  .site-header.has-toggle .menu > li:first-child { margin-left: 0; }
+  .site-header.has-toggle .menu a { padding: 16px var(--gutter); font-size: 1.15rem; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .site-header.has-toggle .menu a[aria-current="page"] { border-bottom-color: var(--line); box-shadow: inset 4px 0 0 var(--accent); }
+  .site-header.has-toggle .menu a .long { display: inline; }
+  .site-header.has-toggle .menu a .short { display: none; }
+  html.menu-open { overflow: hidden; }
+}
+@media (max-width: 640px) { .brand svg { height: 20px; } }
+</style>
+<style>
+/* Public site: dark only (owner decision, 12 October 2026). The same brand tokens, inverted: black paper, white
+   type, warm near-black surfaces, the brand's warm greys. The statement band and the footer, which are black
+   in the light design, become the warm near-black surface with hairline rules so they still read as bands. */
+:root {
+  color-scheme: dark;
+  --ink: #ffffff; --ink-2: #d9d9d3; --slate: #9b9b91; --mute: #656560;
+  --paper: #000000; --paper-warm: #111110; --paper-2: #0a0a0a; --line: #333333; --line-dark: #333333;
+  --fg-dim: #d9d9d3; --fg-dim-2: #9b9b91;
+}
+body { background: #000000; color: #ffffff; }
+.band-ink, .site-footer { background: #111110; color: #d9d9d3; border-top: 1px solid #333333; border-bottom: 1px solid #333333; }
+.band-ink .statement, .band-ink .eyebrow, .band-ink h2, .site-footer h2, .site-footer .legal b, .site-footer .brand svg { color: #ffffff; }
+.band-ink .closer, .band-ink .band-body { color: #d9d9d3; }
+.site-footer .cols a { color: #d9d9d3; }
+.site-footer .cols a:hover { color: #ffffff; }
+.btn { background: #ffffff; color: #000000; border-color: #ffffff; }
+.btn:hover { background: #d9d9d3; border-color: #d9d9d3; }
+.skip { background: #ffffff; color: #000000; }
+
+/* colour on arrival (owner's request, 12 October 2026): the brand accents as light, not decoration.
+   Two soft glows behind the opening statement (teal and violet from the brand system), the facts in teal,
+   a yellow rule under the hero (owner: no multicolour strip), and a faint teal glow in the statement band. */
+.page--home .hero { position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(55% 70% at 88% 18%, rgba(0, 207, 186, 0.22), rgba(0, 207, 186, 0) 70%),
+    radial-gradient(45% 60% at 4% 100%, rgba(142, 80, 237, 0.22), rgba(142, 80, 237, 0) 70%),
+    radial-gradient(35% 45% at 55% 110%, rgba(255, 71, 19, 0.10), rgba(255, 71, 19, 0) 70%),
+    #000000; }
+.page--home .hero h1 { background: linear-gradient(100deg, #ffffff 0%, #ffffff 55%, #7fe7dc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page--home .fact .n { color: #00cfba; }
+.page--home .facts { border-top-color: #00cfba; }
+.band-ink { background: radial-gradient(60% 120% at 100% 0%, rgba(0, 207, 186, 0.12), rgba(0, 207, 186, 0) 70%), #111110; }
+@media (prefers-reduced-transparency: reduce) { .page--home .hero h1 { background: none; color: #ffffff; } }
+</style>
+</head>
+<body class="page page--article">
+<svg hidden aria-hidden="true"><symbol id="wm" viewBox="44 -724 8426 921"><g fill="currentColor"><path d="M360.0 12Q295.0 12 238.0 0.5Q181.0 -11 137.5 -37.0Q94.0 -63 69.0 -105.5Q44.0 -148 44.0 -210Q44.0 -214 44.0 -219.0Q44.0 -224 45.0 -227H218.0Q218.0 -224 217.5 -219.5Q217.0 -215 217.0 -212Q217.0 -180 233.5 -160.5Q250.0 -141 280.0 -132.5Q310.0 -124 350.0 -124Q372.0 -124 391.0 -126.0Q410.0 -128 425.0 -133.0Q440.0 -138 451.5 -145.5Q463.0 -153 468.5 -163.5Q474.0 -174 474.0 -188Q474.0 -211 456.5 -226.0Q439.0 -241 409.5 -251.0Q380.0 -261 343.0 -270.0Q306.0 -279 266.0 -289.0Q226.0 -299 189.0 -314.0Q152.0 -329 122.5 -352.0Q93.0 -375 75.5 -409.5Q58.0 -444 58.0 -493Q58.0 -547 81.0 -586.5Q104.0 -626 144.5 -651.0Q185.0 -676 238.0 -687.5Q291.0 -699 351.0 -699Q410.0 -699 461.5 -687.0Q513.0 -675 553.0 -649.5Q593.0 -624 615.5 -585.5Q638.0 -547 639.0 -493V-481H467.0V-488Q467.0 -511 454.5 -528.5Q442.0 -546 417.0 -556.5Q392.0 -567 355.0 -567Q318.0 -567 292.5 -560.0Q267.0 -553 253.5 -540.0Q240.0 -527 240.0 -509Q240.0 -487 257.5 -473.0Q275.0 -459 305.0 -449.0Q335.0 -439 372.0 -430.5Q409.0 -422 448.5 -412.5Q488.0 -403 525.0 -388.5Q562.0 -374 592.0 -351.5Q622.0 -329 639.5 -296.0Q657.0 -263 657.0 -216Q657.0 -134 618.5 -84.0Q580.0 -34 512.5 -11.0Q445.0 12 360.0 12Z"/><path d="M863.0 0 686.0 -527H861.0L916.0 -309Q921.0 -292 926.5 -267.5Q932.0 -243 937.5 -220.0Q943.0 -197 947.0 -182H953.0Q959.0 -204 964.0 -227.0Q969.0 -250 974.5 -272.0Q980.0 -294 984.0 -310L1038.0 -527H1206.0L1261.0 -309Q1265.0 -295 1270.0 -272.0Q1275.0 -249 1281.0 -225.0Q1287.0 -201 1291.0 -182H1298.0Q1301.0 -199 1306.5 -221.0Q1312.0 -243 1318.0 -266.5Q1324.0 -290 1328.0 -307L1384.0 -527H1543.0L1366.0 0H1202.0L1147.0 -211Q1143.0 -229 1137.0 -252.0Q1131.0 -275 1126.0 -297.0Q1121.0 -319 1117.0 -335H1113.0Q1111.0 -324 1106.5 -305.0Q1102.0 -286 1096.5 -262.0Q1091.0 -238 1083.0 -212L1027.0 0Z"/><path d="M1736.0 12Q1703.0 12 1671.5 5.5Q1640.0 -1 1614.5 -17.5Q1589.0 -34 1574.0 -63.0Q1559.0 -92 1559.0 -136Q1559.0 -193 1583.0 -229.0Q1607.0 -265 1652.5 -285.5Q1698.0 -306 1762.5 -314.0Q1827.0 -322 1907.0 -322V-355Q1907.0 -378 1898.0 -393.5Q1889.0 -409 1871.5 -417.5Q1854.0 -426 1825.0 -426Q1799.0 -426 1779.5 -420.0Q1760.0 -414 1750.0 -402.5Q1740.0 -391 1740.0 -375V-366H1580.0Q1579.0 -371 1579.0 -374.5Q1579.0 -378 1579.0 -384Q1579.0 -431 1608.5 -466.0Q1638.0 -501 1693.0 -520.0Q1748.0 -539 1826.0 -539Q1899.0 -539 1953.5 -521.0Q2008.0 -503 2039.5 -466.0Q2071.0 -429 2071.0 -369V-144Q2071.0 -127 2080.5 -117.0Q2090.0 -107 2104.0 -107H2138.0V-6Q2127.0 -1 2103.5 5.5Q2080.0 12 2047.0 12Q2013.0 12 1987.5 3.5Q1962.0 -5 1945.5 -20.5Q1929.0 -36 1923.0 -57H1916.0Q1897.0 -37 1871.5 -21.0Q1846.0 -5 1812.5 3.5Q1779.0 12 1736.0 12ZM1797.0 -101Q1821.0 -101 1841.0 -108.0Q1861.0 -115 1875.5 -127.5Q1890.0 -140 1898.5 -158.0Q1907.0 -176 1907.0 -197V-232Q1850.0 -232 1809.0 -224.0Q1768.0 -216 1746.0 -199.0Q1724.0 -182 1724.0 -156Q1724.0 -137 1733.5 -124.5Q1743.0 -112 1759.0 -106.5Q1775.0 -101 1797.0 -101Z"/><path d="M2193.0 0V-527H2328.0L2340.0 -446H2347.0Q2359.0 -473 2376.5 -494.5Q2394.0 -516 2419.5 -528.0Q2445.0 -540 2476.0 -540Q2494.0 -540 2509.0 -536.5Q2524.0 -533 2531.0 -529V-386H2479.0Q2448.0 -386 2424.5 -377.5Q2401.0 -369 2386.0 -351.5Q2371.0 -334 2364.0 -309.0Q2357.0 -284 2357.0 -251V0Z"/><path d="M2773.0 12Q2722.0 12 2686.5 -3.5Q2651.0 -19 2633.5 -50.0Q2616.0 -81 2616.0 -125V-408H2547.0V-527H2621.0L2655.0 -681H2779.0V-527H2882.0V-408H2779.0V-165Q2779.0 -137 2790.0 -122.0Q2801.0 -107 2830.0 -107H2882.0V-5Q2869.0 -1 2849.5 3.5Q2830.0 8 2810.0 10.0Q2790.0 12 2773.0 12Z"/><path d="M3278.0 12Q3227.0 12 3184.0 -9.0Q3141.0 -30 3115.0 -73H3108.0L3096.0 0H2962.0V-724H3126.0V-473H3132.0Q3148.0 -494 3170.5 -509.0Q3193.0 -524 3221.0 -531.5Q3249.0 -539 3281.0 -539Q3346.0 -539 3394.0 -509.0Q3442.0 -479 3468.0 -418.5Q3494.0 -358 3494.0 -265Q3494.0 -170 3468.0 -109.0Q3442.0 -48 3393.5 -18.0Q3345.0 12 3278.0 12ZM3227.0 -116Q3264.0 -116 3286.5 -130.5Q3309.0 -145 3319.0 -174.0Q3329.0 -203 3329.0 -245V-280Q3329.0 -323 3319.0 -352.0Q3309.0 -381 3286.5 -396.0Q3264.0 -411 3227.0 -411Q3200.0 -411 3180.5 -401.0Q3161.0 -391 3148.5 -373.0Q3136.0 -355 3130.5 -330.0Q3125.0 -305 3125.0 -275V-251Q3125.0 -210 3135.5 -179.5Q3146.0 -149 3168.5 -132.5Q3191.0 -116 3227.0 -116Z"/><path d="M3840.0 12Q3750.0 12 3687.0 -17.5Q3624.0 -47 3590.5 -108.0Q3557.0 -169 3557.0 -264Q3557.0 -357 3590.0 -418.0Q3623.0 -479 3685.0 -509.0Q3747.0 -539 3834.0 -539Q3920.0 -539 3979.5 -510.0Q4039.0 -481 4070.0 -421.0Q4101.0 -361 4101.0 -266V-231H3723.0Q3723.0 -189 3735.0 -160.0Q3747.0 -131 3772.0 -116.0Q3797.0 -101 3839.0 -101Q3864.0 -101 3883.0 -107.0Q3902.0 -113 3915.0 -124.5Q3928.0 -136 3935.0 -152.0Q3942.0 -168 3942.0 -188H4101.0Q4101.0 -140 4083.5 -102.5Q4066.0 -65 4032.0 -39.5Q3998.0 -14 3949.5 -1.0Q3901.0 12 3840.0 12ZM3724.0 -322H3934.0Q3934.0 -348 3927.5 -367.5Q3921.0 -387 3908.5 -400.0Q3896.0 -413 3878.5 -419.5Q3861.0 -426 3838.0 -426Q3802.0 -426 3778.0 -414.0Q3754.0 -402 3741.0 -379.0Q3728.0 -356 3724.0 -322Z"/><path d="M4189.0 0V-527H4324.0L4336.0 -446H4343.0Q4355.0 -473 4372.5 -494.5Q4390.0 -516 4415.5 -528.0Q4441.0 -540 4472.0 -540Q4490.0 -540 4505.0 -536.5Q4520.0 -533 4527.0 -529V-386H4475.0Q4444.0 -386 4420.5 -377.5Q4397.0 -369 4382.0 -351.5Q4367.0 -334 4360.0 -309.0Q4353.0 -284 4353.0 -251V0Z"/><path d="M4669.0 197Q4634.0 197 4603.0 181.5Q4572.0 166 4553.5 137.5Q4535.0 109 4535.0 71Q4535.0 29 4560.5 0.5Q4586.0 -28 4618.0 -42Q4595.0 -57 4580.5 -79.5Q4566.0 -102 4566.0 -130Q4566.0 -169 4595.0 -196.0Q4624.0 -223 4663.0 -232Q4627.0 -255 4604.5 -289.0Q4582.0 -323 4582.0 -365Q4582.0 -426 4614.5 -464.0Q4647.0 -502 4704.0 -520.5Q4761.0 -539 4834.0 -539Q4863.0 -539 4886.5 -536.5Q4910.0 -534 4929.0 -529Q4969.0 -553 4984.0 -579.0Q4999.0 -605 5000.0 -621H5143.0Q5143.0 -581 5129.0 -553.5Q5115.0 -526 5089.0 -509.0Q5063.0 -492 5027.0 -483Q5054.0 -461 5069.0 -430.5Q5084.0 -400 5084.0 -365Q5084.0 -308 5055.5 -269.5Q5027.0 -231 4977.0 -211.0Q4927.0 -191 4862.0 -191H4784.0Q4756.0 -191 4742.5 -182.5Q4729.0 -174 4729.0 -160Q4729.0 -147 4741.0 -137.5Q4753.0 -128 4782.0 -128H4985.0Q5062.0 -128 5103.0 -84.5Q5144.0 -41 5144.0 26Q5144.0 77 5116.0 115.5Q5088.0 154 5041.5 175.5Q4995.0 197 4938.0 197ZM4748.0 97H4921.0Q4938.0 97 4951.0 90.5Q4964.0 84 4971.5 72.5Q4979.0 61 4979.0 46Q4979.0 21 4963.0 8.0Q4947.0 -5 4924.0 -5H4748.0Q4725.0 -5 4709.5 8.5Q4694.0 22 4694.0 45Q4694.0 68 4709.5 82.5Q4725.0 97 4748.0 97ZM4833.0 -287Q4876.0 -287 4899.5 -307.0Q4923.0 -327 4923.0 -365Q4923.0 -404 4899.5 -423.5Q4876.0 -443 4833.0 -443Q4792.0 -443 4768.0 -423.5Q4744.0 -404 4744.0 -365Q4744.0 -340 4754.0 -322.5Q4764.0 -305 4784.0 -296.0Q4804.0 -287 4833.0 -287Z"/><path d="M5833.0 12Q5728.0 12 5655.0 -26.5Q5582.0 -65 5543.5 -143.5Q5505.0 -222 5505.0 -343Q5505.0 -522 5592.0 -610.0Q5679.0 -698 5834.0 -698Q5922.0 -698 5990.0 -669.5Q6058.0 -641 6096.5 -583.5Q6135.0 -526 6135.0 -439H6039.0Q6039.0 -499 6013.5 -538.0Q5988.0 -577 5942.0 -596.5Q5896.0 -616 5834.0 -616Q5762.0 -616 5710.0 -588.0Q5658.0 -560 5631.0 -501.5Q5604.0 -443 5604.0 -351V-330Q5604.0 -239 5631.0 -181.5Q5658.0 -124 5709.5 -97.0Q5761.0 -70 5834.0 -70Q5898.0 -70 5944.5 -89.0Q5991.0 -108 6016.5 -147.5Q6042.0 -187 6042.0 -247H6135.0Q6135.0 -158 6095.5 -101.0Q6056.0 -44 5988.0 -16.0Q5920.0 12 5833.0 12Z"/><path d="M6375.0 12Q6346.0 12 6317.0 5.0Q6288.0 -2 6263.0 -18.0Q6238.0 -34 6223.0 -62.5Q6208.0 -91 6208.0 -134Q6208.0 -188 6234.0 -223.0Q6260.0 -258 6306.5 -277.5Q6353.0 -297 6417.0 -304.5Q6481.0 -312 6556.0 -312V-372Q6556.0 -401 6546.0 -422.0Q6536.0 -443 6510.5 -454.5Q6485.0 -466 6438.0 -466Q6393.0 -466 6366.5 -454.5Q6340.0 -443 6329.5 -425.0Q6319.0 -407 6319.0 -385V-370H6234.0Q6233.0 -375 6233.0 -380.0Q6233.0 -385 6233.0 -392Q6233.0 -440 6259.5 -472.5Q6286.0 -505 6334.0 -521.5Q6382.0 -538 6444.0 -538Q6510.0 -538 6554.5 -519.0Q6599.0 -500 6621.5 -465.0Q6644.0 -430 6644.0 -381V-96Q6644.0 -77 6653.0 -69.5Q6662.0 -62 6675.0 -62H6714.0V-4Q6700.0 2 6683.0 6.5Q6666.0 11 6644.0 11Q6618.0 11 6601.0 0.5Q6584.0 -10 6575.0 -28.5Q6566.0 -47 6563.0 -70H6556.0Q6538.0 -45 6510.5 -26.5Q6483.0 -8 6449.0 2.0Q6415.0 12 6375.0 12ZM6397.0 -62Q6429.0 -62 6457.5 -72.0Q6486.0 -82 6508.0 -100.5Q6530.0 -119 6543.0 -145.0Q6556.0 -171 6556.0 -202V-246Q6475.0 -246 6418.0 -237.0Q6361.0 -228 6330.5 -205.0Q6300.0 -182 6300.0 -140Q6300.0 -113 6312.0 -96.0Q6324.0 -79 6346.0 -70.5Q6368.0 -62 6397.0 -62Z"/><path d="M6780.0 173V-526H6850.0L6859.0 -451H6866.0Q6893.0 -495 6935.0 -516.5Q6977.0 -538 7030.0 -538Q7096.0 -538 7142.0 -509.0Q7188.0 -480 7213.0 -418.5Q7238.0 -357 7238.0 -259Q7238.0 -167 7212.5 -106.5Q7187.0 -46 7141.0 -17.0Q7095.0 12 7034.0 12Q7000.0 12 6970.0 4.0Q6940.0 -4 6916.0 -21.5Q6892.0 -39 6874.0 -66H6868.0V173ZM7006.0 -65Q7055.0 -65 7086.0 -84.5Q7117.0 -104 7132.0 -145.5Q7147.0 -187 7147.0 -252V-273Q7147.0 -342 7131.0 -383.5Q7115.0 -425 7084.5 -443.0Q7054.0 -461 7009.0 -461Q6960.0 -461 6928.5 -439.5Q6897.0 -418 6882.5 -375.0Q6868.0 -332 6868.0 -270V-255Q6868.0 -200 6878.5 -163.5Q6889.0 -127 6908.5 -105.0Q6928.0 -83 6953.0 -74.0Q6978.0 -65 7006.0 -65Z"/><path d="M7339.0 -625V-723H7427.0V-625ZM7339.0 0V-526H7427.0V0Z"/><path d="M7679.0 12Q7638.0 12 7615.0 -3.5Q7592.0 -19 7582.0 -44.5Q7572.0 -70 7572.0 -99V-452H7504.0V-526H7574.0L7590.0 -673H7660.0V-526H7759.0V-452H7660.0V-112Q7660.0 -87 7669.0 -74.5Q7678.0 -62 7703.0 -62H7759.0V-4Q7749.0 1 7735.0 4.0Q7721.0 7 7706.5 9.5Q7692.0 12 7679.0 12Z"/><path d="M7977.0 12Q7948.0 12 7919.0 5.0Q7890.0 -2 7865.0 -18.0Q7840.0 -34 7825.0 -62.5Q7810.0 -91 7810.0 -134Q7810.0 -188 7836.0 -223.0Q7862.0 -258 7908.5 -277.5Q7955.0 -297 8019.0 -304.5Q8083.0 -312 8158.0 -312V-372Q8158.0 -401 8148.0 -422.0Q8138.0 -443 8112.5 -454.5Q8087.0 -466 8040.0 -466Q7995.0 -466 7968.5 -454.5Q7942.0 -443 7931.5 -425.0Q7921.0 -407 7921.0 -385V-370H7836.0Q7835.0 -375 7835.0 -380.0Q7835.0 -385 7835.0 -392Q7835.0 -440 7861.5 -472.5Q7888.0 -505 7936.0 -521.5Q7984.0 -538 8046.0 -538Q8112.0 -538 8156.5 -519.0Q8201.0 -500 8223.5 -465.0Q8246.0 -430 8246.0 -381V-96Q8246.0 -77 8255.0 -69.5Q8264.0 -62 8277.0 -62H8316.0V-4Q8302.0 2 8285.0 6.5Q8268.0 11 8246.0 11Q8220.0 11 8203.0 0.5Q8186.0 -10 8177.0 -28.5Q8168.0 -47 8165.0 -70H8158.0Q8140.0 -45 8112.5 -26.5Q8085.0 -8 8051.0 2.0Q8017.0 12 7977.0 12ZM7999.0 -62Q8031.0 -62 8059.5 -72.0Q8088.0 -82 8110.0 -100.5Q8132.0 -119 8145.0 -145.0Q8158.0 -171 8158.0 -202V-246Q8077.0 -246 8020.0 -237.0Q7963.0 -228 7932.5 -205.0Q7902.0 -182 7902.0 -140Q7902.0 -113 7914.0 -96.0Q7926.0 -79 7948.0 -70.5Q7970.0 -62 7999.0 -62Z"/><path d="M8382.0 0V-723H8470.0V0Z"/></g></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Swartberg Capital, home"><svg aria-hidden="true" focusable="false" viewBox="0 0 8426 921"><use href="#wm"/></svg></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" hidden><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
+    <nav aria-label="Primary">
+      <ul class="menu" id="primary-menu">
+        <li><a href="/how-we-work/"><span class="long">How we work</span><span class="short">Work</span></a></li>
+        <li><a href="/research/"><span class="long">Insights</span><span class="short">Insights</span></a></li>
+        <li><a href="/firm/"><span class="long">The firm</span><span class="short">Firm</span></a></li>
+        <li><a href="/contact/"><span class="long">Contact</span><span class="short">Contact</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>(function () {
+  var h = document.querySelector('.site-header'), b = h.querySelector('.menu-toggle');
+  h.classList.add('has-toggle'); b.hidden = false;
+  function set(open) { h.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); }
+  b.addEventListener('click', function () { set(!h.classList.contains('open')); });
+  h.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && h.classList.contains('open')) { set(false); b.focus(); } });
+  matchMedia('(min-width: 801px)').addEventListener('change', function (m) { if (m.matches) set(false); });
+})();</script>
+<main id="main">
+<section>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Risk governance</p><h1>Independent risk management in systematic trading</h1><p class="lede">At Swartberg Capital, research, risk management and implementation are separate functions with distinct responsibilities. Every position is capped within limits set in advance, and every allocation decision is taken by a person.</p></div>
+  </div>
+</section>
+
+<section class="surface-warm">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Separation of duties</p><h2>Why risk management operates separately from research</h2></div>
+    <div class="stack body"><p>Researchers build conviction around the ideas they test. Separating risk management from research and implementation prevents conviction from overriding portfolio limits. Strong statistics do not justify outsized positions, and every position is capped before capital is allocated.</p><p>Decisions remain with people at every step of the investment process. No automated process places an order, and every figure in the firm's record can be reproduced from its underlying source.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Portfolio controls</p><h2>How independent risk controls operate across the portfolio</h2></div>
+    <div class="stack body"><p>Accepted strategies are combined into one portfolio designed for diversification across independent sources of return. Risk controls operate before allocation and continuously once strategies are active.</p></div>
+    <table class="data-table"><caption>Independent risk controls across portfolio construction and oversight</caption><thead><tr><th scope="col">Control</th><th scope="col">Role</th><th scope="col">Governance standard</th></tr></thead><tbody><tr><td>Independent review</td><td>Challenges sizing and assumptions prior to allocation</td><td>Operates separately from strategy research and implementation</td></tr><tr><td>Preset position limits</td><td>Caps single-strategy and aggregate concentration</td><td>Set in advance rather than adjusted under market pressure</td></tr><tr><td>Evidence-calibrated sizing</td><td>Aligns exposure with strength of evidence and regime</td><td>Strong statistics never override fixed position caps</td></tr><tr><td>Correlation monitoring</td><td>Tracks shifting relationships across return sources</td><td>Reviewed continuously because cross-strategy correlation changes</td></tr><tr><td>Ongoing oversight</td><td>Compares live behaviour against documented expectations</td><td>Triggers human review and withdrawal when behaviour departs</td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="surface-warm">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Status</p><h2>Regulatory status and scope</h2></div>
+    <div class="stack body"><p>Swartberg Capital is a private firm based in South Africa. It is not an authorised financial services provider under the Financial Advisory and Intermediary Services Act, 2002 (Act 37 of 2002), is not registered with the Financial Sector Conduct Authority, and does not offer financial services to, or accept funds from, the public.</p><p>This page is provided for information only and presents no performance figures, actual or hypothetical. Trading involves risk, including the loss of capital.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="notes-legal">Not an offer or solicitation. No performance is shown.</p>
+    <div class="page-end"><ul class="rule-list"><li><a href="/how-we-work/#organisation">Read how we work</a></li><li><a href="/blog/six-stage-systematic-investment-research-process/">Six-stage research process</a></li><li><a href="/research/">Read all insights</a></li><li><a href="/firm/">About Swartberg Capital</a></li></ul></div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="/" aria-label="Swartberg Capital, home"><svg aria-hidden="true" focusable="false" viewBox="0 0 8426 921"><use href="#wm"/></svg></a><p class="tag">Systematic research and trading · South Africa</p></div><div><h2>The firm</h2><ul><li><a href="/firm/">About Swartberg Capital</a></li><li><a href="/firm/#standards">Our standards</a></li><li><a href="/firm/#principals">Leadership</a></li></ul></div><div><h2>How we work</h2><ul><li><a href="/how-we-work/">The research process</a></li><li><a href="/how-we-work/#technology">Technology</a></li><li><a href="/research/">Insights</a></li></ul></div><div><h2>Correspondence</h2><ul><li><a href="/contact/">Contact</a></li><li><a href="#important-information">Important information</a></li></ul></div>
+    </div>
+    <div class="legal" id="important-information">
+      <h2>Important information</h2>
+      <p><b>Status.</b> Swartberg Capital is a private firm based in South Africa. It is not an authorised financial services provider under the Financial Advisory and Intermediary Services Act, 2002 (Act 37 of 2002), is not registered with the Financial Sector Conduct Authority, and does not offer financial services to, or accept funds from, the public.</p><p><b>Information only.</b> This website is provided for information only. Nothing on it is investment advice or a recommendation, and nothing on it is, or should be read as, an offer or solicitation to buy or sell any security, derivative, fund, strategy, or service, in any jurisdiction. The site presents no performance information, actual or hypothetical, and nothing on it should be read as a statement of results. Opinions expressed are those of Swartberg Capital as at the date of writing and may change without notice.</p><p><b>Risk.</b> Trading involves risk, including the loss of capital. Readers rely on the information on this site at their own risk.</p><p><b>Name and privacy.</b> Swartberg Capital is a working name, and trademark clearance is in progress. This site sets no cookies and runs no analytics.</p>
+      <p class="copy">© 2026 Swartberg Capital. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

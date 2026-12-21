@@ -15,6 +15,8 @@ Swartberg Capital is a systematic research and trading firm based in South Afric
 ## Research and methodology guides
 - [Systematic research in South Africa | Swartberg Capital](https://swartbergcapital.com/blog/systematic-research-firm-south-africa/): How Swartberg Capital structures quantitative research, independent risk oversight and applied AI in South Africa. Private firm; information only.
 - [Quantitative research methodology | Swartberg Capital](https://swartbergcapital.com/research/quantitative-research-methodology-south-africa/): How a documented six-stage quantitative research and validation process reduces overfitting through pre-registration, cost stress and risk oversight.
+- [Six-stage systematic research process | Swartberg Capital](https://swartbergcapital.com/blog/six-stage-systematic-investment-research-process/): How a documented six-stage systematic investment research process separates repeatable evidence from overfitting at Swartberg Capital. Information only.
+- [Independent risk management in trading | Swartberg Capital](https://swartbergcapital.com/blog/independent-risk-management-systematic-trading/): How Swartberg Capital separates risk management from research and implementation in systematic trading, with preset limits and human oversight.
 
 ## Important information
 - Status. Swartberg Capital is a private firm based in South Africa. It is not an authorised financial services provider under the Financial Advisory and Intermediary Services Act, 2002 (Act 37 of 2002), is not registered with the Financial Sector Conduct Authority, and does not offer financial services to, or accept funds from, the public.
