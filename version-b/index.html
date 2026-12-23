@@ -290,7 +290,7 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
     <h2 class="quote">We hold every decision to the evidence, every position to its limits, and every result to independent review.</h2>
     
   </div></div></div></section>
-  <section class="beat long list" data-k="8" style="--n:7"><span class="anchor" id="insights"></span><div class="pin"><div class="wrap"><div class="say">
+  <section class="beat long list" id="notes-beat" data-k="8" style="--n:7"><span class="anchor" id="insights"></span><div class="pin"><div class="wrap"><div class="say">
     <h2>Notes on method</h2>
     <ul class="steps" aria-label="Notes on method">
       <li><button type="button" data-step>Evidence before conviction</button><div><p>We accept a result only after we have tested it in more than one way. It must also hold in conditions it was not designed for.</p></div></li>
@@ -362,7 +362,7 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
   layout(location=0) in vec3 iP; layout(location=1) in vec3 iV; layout(location=2) in vec4 iC;
   layout(location=3) in vec4 aR; layout(location=4) in vec4 aQ; layout(location=5) in vec3 aW; layout(location=6) in vec3 aG; layout(location=7) in vec4 aL; layout(location=8) in vec4 aH;
   uniform float uS, uRaw, uT, uF, uDF, uDt, uSnap, uWind, uHold, uAct, uD, uTall, uWordH, uIntro;
-  uniform vec3 uEye, uDir, uPV; uniform vec2 uHalf; uniform vec3 uTrail[${TRAIL}]; uniform vec4 uShock[4]; uniform vec4 uOrb[9]; uniform float uLit[9]; uniform float uPil[5]; uniform vec4 uMood; uniform vec3 uPal[3];
+  uniform vec3 uEye, uDir, uPV; uniform vec2 uHalf; uniform vec3 uTrail[${TRAIL}]; uniform vec4 uShock[4]; uniform vec4 uOrb[9]; uniform float uLit[9]; uniform float uPil[5]; uniform vec4 uMood; uniform vec3 uNote; uniform vec3 uPal[3];
   out vec3 vP; out vec3 vV; out vec4 vC;
   const float TAU = 6.2831853; const vec3 TEAL = vec3(0.0, 0.81, 0.73), VIO = vec3(0.58, 0.38, 0.98), ORA = vec3(1.0, 0.36, 0.14), WHI = vec3(0.86, 0.95, 0.94);
   vec3 fam(float b){ return b < 2.5 ? TEAL : b < 6.5 ? VIO : ORA; }
@@ -376,6 +376,78 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
     vec3 a = vec3(sin(q.z) + cos(q.y), sin(q.x) + cos(q.z), sin(q.y) + cos(q.x));
     q = q.yzx * 2.1 + 1.7 + t * 0.17;
     return a + 0.55 * vec3(sin(q.z) + cos(q.y), sin(q.x) + cos(q.z), sin(q.y) + cos(q.x));
+  }
+  vec3 ball(float i){ float y = 1.0 - 2.0 * (i + 0.5) / 16.0, a = i * 2.399, r = sqrt(max(0.0, 1.0 - y * y)); return vec3(cos(a) * r, y, sin(a) * r); }
+  float beat(float x){ return exp(-x * x); }
+  // the seven notes on method: each one has its own shape
+  void note(int j, inout vec3 T, inout vec3 C, inout float A, inout float K, inout float damp, inout bool wrap){
+    float q1 = aQ.x, q2 = aQ.y, q3 = aQ.z, q4 = aQ.w, cls = aR.w; K = 27.0; damp = 6.5; wrap = false;
+    float sy = 1.0 - 2.0 * q1, sa = q2 * TAU, sr = sqrt(max(0.0, 1.0 - sy * sy)); vec3 s = vec3(cos(sa) * sr, sy, sin(sa) * sr);
+    if (j == 0) {                                                      // evidence: five separate tests reach one result
+      vec3 glow = vec3(0.0); float near = 0.0;
+      if (cls < 0.40) {
+        float yy = floor(q1 * 17.0) / 16.0 * 1.9 - 0.95, rr = sqrt(1.0 - yy * yy), a = sa + uT * 0.25; s = vec3(cos(a) * rr, yy, sin(a) * rr);
+        for (int i = 0; i < 5; i++) { float b = float(i) / 5.0 * TAU + 0.5 + uT * 0.06, w = pow(max(0.0, dot(s, normalize(vec3(cos(b), sin(b), 0.45)))), 5.0); near += w; glow += (i == 0 ? TEAL : i == 1 ? VIO : i == 2 ? ORA : i == 3 ? vec3(1.0, 0.75, 0.2) : vec3(0.2, 0.55, 1.0)) * w; }
+        T = s * 1.08; C = mix(WHI * 0.8, glow / max(near, 0.05) * 1.1, clamp(near * 1.6, 0.0, 1.0)); A = 0.22 + 0.95 * near;
+      } else {
+        float i = floor(q4 * 4.999), b = i / 5.0 * TAU + 0.5 + uT * 0.06, rate = 0.16 + 0.12 * aR.y, u = fract(q1 + uF * rate); wrap = u < uDF * rate * 1.02;
+        vec3 d = normalize(vec3(cos(b), sin(b), 0.45)), e = normalize(cross(d, vec3(0.0, 0.0, 1.0))), h = cross(d, e); float w = (0.10 + 0.62 * (1.0 - u) * (1.0 - u) + 0.16 * u) * sqrt(q3);
+        T = d * mix(4.1, 1.10, pow(u, 0.8)) + (e * cos(sa + u * 5.0) + h * sin(sa + u * 5.0)) * w * mix(1.0, 0.45, u); C = i < 0.5 ? TEAL : i < 1.5 ? VIO : i < 2.5 ? ORA : i < 3.5 ? vec3(1.0, 0.75, 0.2) : vec3(0.2, 0.55, 1.0); C = mix(C, WHI, 0.15 + 0.4 * u * u); A = 0.80 * smoothstep(0.0, 0.75, u);
+      }
+      T = ry(T, 0.35 * sin(uT * 0.25));
+    } else if (j == 1) {                                               // cost: friction wears the return away
+      vec3 c = vec3(-1.25, 0.25, 0.0);
+      if (cls < 0.46) {
+        s = ry(s, uT * 0.3); float bite = smoothstep(-0.1, 0.9, s.x) * (0.5 + 0.5 * sin(s.y * 11.0 + 2.0 * sin(s.z * 7.0 + uT * 0.6))); T = c + s * 1.38 * (1.0 - 0.34 * bite);
+        float lit = max(0.0, dot(s, normalize(vec3(-0.7, 0.5, 0.5)))); C = mix(vec3(1.0, 0.72, 0.25), WHI, lit * 0.75); C = mix(C, ORA * 1.2, bite); A = 0.12 + 0.75 * lit * lit + 0.55 * bite;
+      } else {
+        float rate = 0.10 + 0.13 * aR.y, u = fract(q3 + uF * rate); wrap = u < uDF * rate * 1.02; vec3 h = s; h.x = abs(h.x) * 0.9; float w = 1.0 + 0.55 * u;
+        T = c + vec3(h.x * 1.2 + pow(u, 0.85) * 4.6, h.y * 1.3 * w + 0.34 * u * sin(u * 9.0 - uT * 1.6 + q4 * 5.0), h.z * 1.3 * w + 0.34 * u * cos(u * 8.0 - uT * 1.3 + q4 * 6.0)); C = mix(ORA * 1.2, vec3(0.62, 0.10, 0.22), u); A = 0.55 * pow(1.0 - u, 1.4) * smoothstep(0.0, 0.05, u);
+      }
+      T = rz(T, 0.32);
+    } else if (j == 2) {                                               // sources: every page is read, and the ones that fail are removed
+      float id = floor(q1 * 19.999), cx = mod(id, 5.0) - 2.0, cy = floor(id / 5.0) - 1.5; bool bad = id == 6.0 || id == 13.0 || id == 17.0; vec3 o = vec3(cx * 1.16, -cy * 1.46, 0.0), e;
+      if (cls < 0.30) { float t = q2 * 4.0, m = fract(t) - 0.5; e = t < 1.0 ? vec3(m, 0.5, 0.0) : t < 2.0 ? vec3(m, -0.5, 0.0) : t < 3.0 ? vec3(0.5, m, 0.0) : vec3(-0.5, m, 0.0); }
+      else { float ln = floor(q3 * 8.0); e = vec3((q2 - 0.5) * 0.78 * (ln > 6.5 ? 0.55 : 1.0), 0.36 - ln * 0.103, 0.0); if (ln > 6.5) e.x -= 0.175; }
+      e *= vec3(0.96, 1.24, 1.0); float scan = fract(uT * 0.16) * 9.0 - 4.5, seen = beat((o.x + e.x - scan) * 1.7); C = mix(WHI * 0.9, TEAL * 1.2, 0.45 + 0.5 * seen); A = (cls < 0.30 ? 0.42 : 0.24) + 0.95 * seen;
+      if (bad) { float u = fract(uT * 0.11 + id * 0.37), g = smoothstep(0.30, 1.0, u); e = rz(rx(e, g * 2.6), g * 1.4 * (cx < 0.0 ? 1.0 : -1.0)); o += vec3(0.4 * g * sign(cx + 0.1), -5.0 * g * g, 1.6 * g); C = mix(C, ORA * 1.3, smoothstep(0.12, 0.28, u)); A = 0.62 * smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.62, 0.95, u)); wrap = u < 0.02; }
+      T = o + e; T.z += 0.16 * sin(T.x * 0.9 + uT * 0.7); T = rx(ry(T, -0.48 + 0.16 * sin(uT * 0.3)), 0.10);
+    } else if (j == 3) {                                               // assumptions: only what fits through the limits goes on
+      float rate = 0.075 + 0.05 * aR.y, u = fract(q1 + uF * rate), x = mix(-3.5, 3.5, u), env = 0.88 + 0.52 * sin(x * 1.75 + 0.7);
+      if (cls < 0.27) {
+        float g = floor(q1 * 6.999); x = (g - 3.0) * 1.05; env = 0.88 + 0.52 * sin(x * 1.75 + 0.7); float a = sa + uT * 0.2 * (mod(g, 2.0) * 2.0 - 1.0); T = vec3(x, cos(a) * env * 1.12, sin(a) * env * 1.12) + (aQ.zwx - 0.5) * 0.05; C = mix(WHI, vec3(0.25, 0.60, 1.0), 0.45); A = 0.95;
+      } else if (cls < 0.86) {
+        wrap = u < uDF * rate * 1.02; float a = sa + x * 0.9, r = env * 0.95 * sqrt(q3); T = vec3(x, cos(a) * r, sin(a) * r); C = mix(vec3(0.15, 0.45, 1.0), TEAL, u); C = mix(C, WHI, 0.35 * step(0.8, q4)); A = 0.50 * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.88, 1.0, u));
+      } else {
+        float hit = floor(q4 * 2.999) * 2.1 - 1.6; x = mix(-3.5, hit, min(1.0, u * 1.5)); float back = max(0.0, u - 0.667) * 3.0, r = 1.55 + 0.7 * q3 + back * 1.5; wrap = u < uDF * rate * 1.02; T = vec3(x - back * 0.9, cos(sa) * r, sin(sa) * r); C = mix(VIO, ORA * 1.2, smoothstep(0.5, 0.7, u)); A = 0.50 * smoothstep(0.0, 0.1, u) * (1.0 - back);
+      }
+      T = rz(ry(T, 0.62 + 0.18 * sin(uT * 0.27)), 0.16);
+    } else if (j == 4) {                                               // size: the position grows with the evidence, and the limit holds
+      float grow = 0.5 - 0.5 * cos(uT * 0.85), R = mix(1.05, 2.25, grow), full = smoothstep(0.72, 1.0, grow);
+      if (cls < 0.42) {
+        float g = floor(q4 * 2.999), w = (q3 - 0.5) * 0.24; float a = sa; s = vec3(cos(a), w, sin(a)); s.xz *= 1.0 + 0.02 * step(0.5, q1); T = s * 2.62; T = g < 0.5 ? rx(T, 0.25 + uT * 0.16) : g < 1.5 ? rz(rx(T, 1.35), uT * 0.13) : rx(rz(T, 1.2), 0.9 - uT * 0.11);
+        C = mix(WHI, vec3(1.0, 0.72, 0.22), 0.35 + 0.6 * full); A = 0.26 + 0.5 * step(0.40, abs(q3 - 0.5)) + 0.45 * full;
+      } else {
+        float sh = floor(q4 * 3.999), w = sin(s.y * 5.0 + uT * 0.9 + sh) * sin(sa * 3.0 - uT * 0.5), r = min(R * (0.52 + 0.17 * sh) * (1.0 + 0.05 * w) + 0.10 * full * sh, 2.42); T = ry(s, uT * (0.30 - 0.12 * sh)) * r;   // shells inside shells
+        float rim = pow(1.0 - min(1.0, abs(T.z) / r), 2.5), band = smoothstep(0.2, 0.9, sin(s.y * 22.0 + sh * 2.0)); C = mix(TEAL, vec3(1.0, 0.72, 0.22), clamp(0.9 * grow - 0.12 * (3.0 - sh), 0.0, 1.0)); C = mix(C, WHI, 0.5 * rim); A = 0.07 + 0.55 * rim + 0.20 * band + 0.25 * full * step(2.5, sh);
+      }
+    } else if (j == 5) {                                               // new information: a new point joins the map and the news moves along the lines
+      float turn = floor(uT / 2.4), age = fract(uT / 2.4) * 2.4, fresh = mod(turn * 5.0 + 2.0, 16.0), id = floor(q1 * 15.999); vec3 a3 = ball(id) * (2.0 + 0.85 * h1(id + 2.0));
+      if (cls < 0.34) {
+        bool nw = abs(id - fresh) < 0.5; T = a3 + s.yzx * (0.10 + 0.13 * h1(id)) * (nw ? 1.0 + 0.9 * beat((age - 0.4) * 1.6) : 1.0); C = nw ? ORA * 1.3 : mix(WHI, VIO, 0.55); A = nw ? 1.0 : 0.62;
+        if (nw && q4 < 0.55) { float a = q3 * TAU; T = a3 + ry(vec3(cos(a), sin(a), 0.0), -0.35 * sin(uT * 0.2)) * (0.25 + age * 0.85); A = 1.1 * max(0.0, 1.0 - age / 2.0); wrap = age < uDt * 1.5; }
+      } else {
+        float to = mod(id + 1.0 + floor(q4 * 3.0) * 2.0, 16.0); vec3 b3 = ball(to) * (2.0 + 0.85 * h1(to + 2.0)); T = mix(a3, b3, q2) + (aQ.zxy - 0.5) * 0.035; bool from = abs(id - fresh) < 0.5, into = abs(to - fresh) < 0.5; float along = into ? 1.0 - q2 : q2, wave = (from || into) ? beat((along - age * 0.8 + 0.1) * 5.0) : 0.0;
+        float tick = beat((fract(q2 - uT * 0.35 + h1(id * 3.0 + to)) - 0.5) * 9.0); C = mix(VIO, WHI, 0.25 + 0.5 * tick); C = mix(C, ORA * 1.3, clamp(((from || into) ? 0.45 * max(0.0, 1.0 - age / 2.4) : 0.0) + wave, 0.0, 1.0)); A = 0.17 + 0.42 * tick + 1.2 * wave;
+      }
+      T = rx(ry(T, uT * 0.13), 0.18);
+    } else {                                                           // diversification: seven uneven lines become one steady line
+      float b = floor(q4 * 6.999), rate = 0.045 + 0.03 * aR.y, u = fract(q1 + uF * rate), x = mix(-3.6, 3.6, u), join = smoothstep(0.32, 0.72, u), ph = b * 2.4; wrap = u < uDF * rate * 1.02;
+      float y = (b - 3.0) * 0.72 + 0.46 * sin(x * (1.5 + 0.33 * b) + ph - uT * (0.7 + 0.12 * b)) + 0.20 * sin(x * (3.7 + 0.5 * b) + ph * 2.0 + uT), z = 0.75 * sin(ph + x * 0.7); vec2 tube = vec2(cos(sa), sin(sa)) * mix(0.05 + 0.04 * step(0.9, q3), 0.17 * sqrt(q3), join);
+      T = vec3(x, mix(y, 0.10 * sin(x * 1.1 - uT * 0.9), join) + tube.x, mix(z, 0.0, join) + tube.y); C = b < 0.5 ? TEAL : b < 1.5 ? VIO : b < 2.5 ? ORA : b < 3.5 ? vec3(1.0, 0.78, 0.25) : b < 4.5 ? vec3(0.25, 0.55, 1.0) : b < 5.5 ? vec3(0.95, 0.25, 0.55) : vec3(0.35, 0.92, 0.50);
+      C = mix(C, WHI, 0.78 * smoothstep(0.55, 0.9, u)); A = mix(0.62, 0.30, join) * smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.80, 1.0, u)); T = ry(T, -0.30 + 0.16 * sin(uT * 0.3));
+    }
+    T *= mix(0.98, j == 2 || j == 6 ? 0.68 : j == 4 || j == 0 ? 0.74 : 0.82, uTall); T.y += 0.25 * uTall;
   }
   void main(){
     vec3 p = iP, v = iV, T = vec3(0.0), C = WHI; float A = 0.5, K = 26.0, damp = 7.0; bool wrap = false;
@@ -483,6 +555,7 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
       T = rz(rx(ry(T, turn * 0.7), 0.95 + 0.42 * sin(turn * 1.25)), -0.32 + turn * 0.12);
       C = mix(mix(WHI, TEAL, smoothstep(0.3, 2.2, rad)), arm < 0.5 ? VIO : TEAL, smoothstep(2.0, 4.8, rad) * 0.8); if (cls > 0.985) C = ORA * 1.4;
       A = mix(0.26, 0.46, smoothstep(0.2, 2.5, rad)) + 0.9 * step(0.982, cls); K = 18.0; damp = 5.5;
+      int j = int(floor((aR.y < uNote.z ? uNote.y : uNote.x) + 0.5)); if (j >= 0) note(j, T, C, A, K, damp, wrap);
     } else if (k == 5) {                                               // the challenge: a storm hits the result, and the result holds
       float turn = loc * 1.5 + 0.35;
       if (cls < 0.36) {
@@ -761,7 +834,7 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
   // the lines and their size in each regime: the public example on the current site
   const ALLOC = [[1, 0.5, 0, 0.5], [0.5, 0.5, 0.5, 1], [1, 0.5, 0, 1], [1, 1, 1, 0.5], [1, 1, 0.5, 0], [0.5, 1, 1, 0.5], [0.5, 0.5, 1, 1], [1, 1, 0.5, 1], [1, 1, 1, 1]];
   // each regime has its own look for the planets: three family colours, and a surface (bands, molten, broken, grid)
-  const PAL = [[0, 0.81, 0.73, 0.58, 0.38, 0.98, 1, 0.36, 0.14], [1, 0.70, 0.12, 1, 0.24, 0.10, 0.96, 0.16, 0.46], [0.62, 0.84, 1, 0.24, 0.42, 1, 0.74, 0.70, 0.86], [0.14, 0.86, 0.46, 0, 0.66, 0.98, 0.98, 0.84, 0.36]], pal = PAL[0].slice(), mood = [0, 0, 0, 0];
+  const PAL = [[0, 0.81, 0.73, 0.58, 0.38, 0.98, 1, 0.36, 0.14], [1, 0.70, 0.12, 1, 0.24, 0.10, 0.96, 0.16, 0.46], [0.62, 0.84, 1, 0.24, 0.42, 1, 0.74, 0.70, 0.86], [0.14, 0.86, 0.46, 0, 0.66, 0.98, 0.98, 0.84, 0.36]], pal = PAL[0].slice(), mood = [0, 0, 0, 0], note = [-1, -1, 1];
   let regime = -1, stage = -1, deep = 0, open = 0; const stages = document.getElementById('stages'), stageLinks = [...stages.querySelectorAll('a')], bars = [...document.querySelectorAll('#bars i')], read = document.getElementById('read');
   function setStep(m, j) {
     if (j === m.step) return; const first = m.step < 0; m.step = j; m.steps.forEach((b, n) => { b.setAttribute(m.el.id === 'regimes' ? 'aria-pressed' : 'aria-expanded', String(n === j)); (b.closest('li') || b).classList.toggle('now', n === j); });
@@ -860,13 +933,14 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
     deep = mix(deep, marks[g.i].el.matches('.long, .list, .last, #about-beat') ? 1 : 0, calm ? 1 : 1 - Math.exp(-dt * 4)); open = mix(open, regime < 0 ? 0 : 1, calm ? 1 : 1 - Math.exp(-dt * 3));
     { const m = marks[g.i], on = m.el.id === 'standards-beat'; for (let i = 0; i < 5; i++) pil[i] = mix(pil[i], on ? (m.step === i ? 1 : 0) : 0.4, calm ? 1 : 1 - Math.exp(-dt * 5)); } if (clock > 1.8 || calm || sS > 7) people(small ? 260 : 420);
     for (let i = 0; i < 9; i++) { level[i] = mix(level[i], regime < 0 ? 1 : ALLOC[i][regime], calm ? 1 : 1 - Math.exp(-dt * 3.5)); lit[i] = regime < 0 ? 0.16 + 0.84 * level[i] : 0.06 + 0.94 * Math.pow(level[i], 0.8); }
+    { const at = marks.findIndex(m => m.el.id === 'notes-beat'), want = g.i < at ? -1 : g.i > at ? marks[at].steps.length - 1 : marks[at].step; note[2] = Math.min(1, note[2] + dt / 0.45); if (want !== note[1]) { note[0] = note[1]; note[1] = want; note[2] = 0; } }
     { const e = 1 - Math.exp(-dt * 3.2), q = PAL[Math.max(0, regime)]; for (let i = 0; i < 4; i++) mood[i] = mix(mood[i], i === regime ? 1 : 0, e); for (let i = 0; i < 9; i++) pal[i] = mix(pal[i], q[i], e); }
     for (let i = 0; i < 9; i++) { const a = (i * 4 % 9) / 9 * TAU + clock * 0.14, k = tall ? mix(0.80, 0.66, open) : 1.0, r = 3.2 * k, z = Math.sin(a) * r; orbs.set([Math.cos(a) * r, -z * 0.62 + Math.sin(i * 2.4 + clock * 0.5) * 0.16, z * 0.78, SIZE[i] * k * 0.84 * (0.40 + 0.60 * level[i]) * (0.92 + 0.08 * Math.sin(clock * 0.8 + i))], i * 4); }
 
     /* simulate */
     const u = sim.u, f1 = (l, v) => gl.uniform1f(l, v); gl.useProgram(sim.p);
     f1(u.uS, sS); f1(u.uRaw, sB); f1(u.uT, clock); f1(u.uF, F); f1(u.uDF, dt * push); f1(u.uDt, calm ? 1 / 60 : dt); f1(u.uSnap, calm ? 1 : 0); f1(u.uWind, clamp(sv * 11, -34, 34)); f1(u.uHold, hand.hold); f1(u.uAct, hand.act); f1(u.uD, D); f1(u.uTall, tall); f1(u.uWordH, tall ? 0.2 : 0.15); f1(u.uIntro, 0.10 + 0.90 * smooth(clamp((clock + 0.25) / 1.7)));
-    gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uDir, dir.map(v => v / dl)); gl.uniform3fv(u.uPV, pv); gl.uniform2f(u.uHalf, halfW, halfH); gl.uniform3fv(u.uTrail, trail.flat()); gl.uniform4fv(u.uShock, shocks); gl.uniform4fv(u.uOrb, orbs); gl.uniform1fv(u.uLit, lit); gl.uniform1fv(u.uPil, pil); gl.uniform4fv(u.uMood, mood); gl.uniform3fv(u.uPal, pal);
+    gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uDir, dir.map(v => v / dl)); gl.uniform3fv(u.uPV, pv); gl.uniform2f(u.uHalf, halfW, halfH); gl.uniform3fv(u.uTrail, trail.flat()); gl.uniform4fv(u.uShock, shocks); gl.uniform4fv(u.uOrb, orbs); gl.uniform1fv(u.uLit, lit); gl.uniform1fv(u.uPil, pil); gl.uniform4fv(u.uMood, mood); gl.uniform3fv(u.uNote, note); gl.uniform3fv(u.uPal, pal);
     gl.enable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(vaoS[cur]); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfs[1 - cur]); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); cur = 1 - cur;
 
     /* draw the light */
