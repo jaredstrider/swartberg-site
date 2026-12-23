@@ -184,7 +184,7 @@ main { -webkit-touch-callout: none; }
 .flat .first { background: radial-gradient(circle at 50% 45%, #0c3a35 0, #000 62%); }
 .site-footer { position: relative; z-index: 2; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
 @media (max-width: 900px) and (orientation: portrait) {
   .live .pin { align-items: flex-end; }
   .live .centre .pin { align-items: center; }
@@ -559,7 +559,7 @@ html { scroll-behavior: smooth; }
     float big = 0.75 + 0.6 * aR.y + 1.5 * step(0.988, aR.y), r = uPx * big / a.w, coc = min(abs(a.w - uFocus) / a.w * uCoc, uRes.y * 0.014), R = sqrt(r * r + coc * coc), m = max(R, 0.85);
     float e = pow(r / m, 1.55) / (1.0 + len / (m * 3.2)), h = len * 0.5;
     vec2 off = dir * c.x * (h + m * 1.6) + vec2(-dir.y, dir.x) * c.y * m * 1.6, mid = pa - dir * h;
-    vQ = vec2(c.x * (h + m * 1.6), c.y * m * 1.6); vS = vec2(h, m); vCol = iC.rgb * iC.a * e * uGain * smoothstep(0.45, 2.0, a.w) * smoothstep(60.0, 24.0, a.w);
+    vQ = vec2(c.x * (h + m * 1.6), c.y * m * 1.6); vS = vec2(h, m); vCol = iC.rgb * iC.a * e * uGain * (uRes.y > uRes.x ? smoothstep(2.0, 7.5, a.w) : smoothstep(0.45, 2.0, a.w)) * smoothstep(60.0, 24.0, a.w);
     gl_Position = vec4((mid + off) / (uRes * 0.5), 0.0, 1.0);
   }`;
   const DOT = HEAD + `in vec2 vQ; in vec3 vCol; flat in vec2 vS; out vec4 o; void main(){ vec2 q = vec2(max(abs(vQ.x) - vS.x, 0.0), vQ.y) / vS.y; float d = dot(q, q); o = vec4(vCol * max(0.0, exp(-d * 2.6) - 0.0013), 1.0); }`;
@@ -690,7 +690,7 @@ html { scroll-behavior: smooth; }
   }
   function measure() {
     marks = beats.map(b => ({ el: b, k: +b.dataset.k, top: b.getBoundingClientRect().top + scrollY, len: Math.max(1, b.offsetHeight - vh), in: -1, out: -1, on: null, step: -1, steps: [...b.querySelectorAll('[data-step]')], stage: +b.dataset.stage || 0 }));
-    marks.forEach(m => { const g = marks.filter(q => q.k === m.k); m.all = g.reduce((a, q) => a + q.len, 0); m.before = g.slice(0, g.indexOf(m)).reduce((a, q) => a + q.len, 0); m.e = clamp(0.43 * vh / m.len, 0.05, 0.32); });
+    marks.forEach(m => { const g = marks.filter(q => q.k === m.k); m.all = g.reduce((a, q) => a + q.len, 0); m.before = g.slice(0, g.indexOf(m)).reduce((a, q) => a + q.len, 0); m.e = clamp(0.43 * vh / m.len, 0.05, 0.32); }); chart();
   }
   const stepAt = (m, j) => m.top + m.len * mix(m.e * 1.05, 1 - m.e * 0.7, (j + 0.5) / m.steps.length);
 
@@ -745,7 +745,56 @@ html { scroll-behavior: smooth; }
     if (m.el.id === 'regimes') { const v = ALLOC.map(a => a[j]), c = x => v.filter(y => y === x).length; bars.forEach((b, n) => b.style.setProperty('--v', v[n])); read.textContent = `${m.steps[j].textContent}: ${c(1)} lines on, ${c(0.5)} at half size, ${c(0) || 'none'} off`; }
     if (!first && !calm) shock(0, 0, 0.22);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-step]'), m = b && marks.find(q => q.steps.includes(b)); if (m) scrollTo({ top: stepAt(m, m.steps.indexOf(b)), behavior: calm ? 'auto' : 'smooth' }); });
+  /* ---------- checkpoints: one scroll, swipe or key moves to the next one and stops there ---------- */
+  let stops = [], glide = null, freeAt = 0, restY = -1, movedAt = 0, touching = false;
+  const ends = () => stops[stops.length - 1].y, nearest = y => stops.reduce((b, s, i) => Math.abs(s.y - y) < Math.abs(stops[b].y - y) ? i : b, 0);
+  function chart() {
+    const max = root.scrollHeight - innerHeight, fy = Math.min(max, foot.getBoundingClientRect().top + scrollY - 130);
+    stops = marks.flatMap((m, i) => m.steps.length ? m.steps.map((b, j) => ({ y: stepAt(m, j), m, j })) : [{ y: i ? m.top + m.len * 0.55 : 0, m, j: 0 }]).concat({ y: fy, m: null, j: 0 });
+    if (glide) glide.to = stops[glide.i].y;
+  }
+  function go(i, secs) {
+    i = clamp(i, 0, stops.length - 1); const y = scrollY, a = stops[glide ? glide.i : nearest(y)], b = stops[i]; if (Math.abs(b.y - y) < 1) return;
+    glide = { i, from: y, to: b.y, t: now(), d: secs || (a.m && a.m === b.m ? 0.65 : Math.min(1.9, 1.25 + 0.06 * Math.abs(b.y - y) / vh)) };
+  }
+  const next = dir => { const y = scrollY; let i = glide ? glide.i + dir : dir > 0 ? stops.findIndex(s => s.y > y + 2) : stops.findLastIndex(s => s.y < y - 2); if (i >= 0) go(i); };
+  const native = dir => { const y = scrollY; return lost || (!glide && (dir > 0 ? y >= ends() - 2 : y > ends() + 2 || y <= 0)); };   // the legal text scrolls in the usual way
+  function move(t) {                          // called once for each frame, before the page position is read
+    if (glide) { const p = clamp((now() - glide.t) / glide.d), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; scrollTo({ top: mix(glide.from, glide.to, e), behavior: 'instant' }); if (p >= 1) { glide = null; freeAt = now(); } restY = scrollY; movedAt = t; return; }
+    const y = scrollY; if (Math.abs(y - restY) > 0.5) { restY = y; movedAt = t; }
+    else if (!touching && t - movedAt > 0.35 && y < ends() - 2) { const i = nearest(y); if (Math.abs(stops[i].y - y) > 2) go(i, 0.7); }     // a scrollbar drag or a page search also ends on a checkpoint
+  }
+  // a wheel turn or a trackpad swipe counts once: its last, slower events do not start a second move
+  let wheelAt = 0, pull = 0, size0 = 0, spent = false, padAt = -9;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; const dir = Math.sign(e.deltaY), t = now(), gap = t - wheelAt; wheelAt = t;
+    if (native(dir)) { spent = true; return; } e.preventDefault();
+    const d = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? vh : 1); if (!e.wheelDeltaY || e.wheelDeltaY % 120) padAt = t; const notch = t - padAt > 0.4 && d > 40 && d > size0 * 0.98;   // a mouse wheel sends equal steps; a trackpad fades
+    if (glide) { if (dir !== Math.sign(glide.to - glide.from) && gap > 0.12) { spent = true; next(dir); } else { spent = true; size0 = d; } return; }
+    if (gap > 0.15 || Math.sign(pull) === -dir || (notch ? t - freeAt > 0.6 : d > 14 && d > size0 * 1.7 && t - freeAt > 0.25)) { spent = false; pull = 0; }
+    size0 = mix(size0, d, 0.5); if (spent) return; pull += dir * d; if (Math.abs(pull) >= 16 && t - freeAt > 0.1) { spent = true; next(dir); }
+  }, { passive: false });
+  let grip = null;
+  addEventListener('touchstart', e => { touching = true; grip = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, mode: '' } : null; }, quiet);
+  addEventListener('touchmove', e => {
+    if (!grip || e.touches.length > 1) { grip = null; return; } const dx = e.touches[0].clientX - grip.x, dy = grip.y - e.touches[0].clientY, dir = Math.sign(dy);
+    if (!grip.mode) { if (Math.abs(dx) + Math.abs(dy) < 3) return; grip.mode = native(dir) ? 'page' : 'stops'; }
+    if (grip.mode === 'page') return; if (e.cancelable) e.preventDefault();
+    if (grip.mode === 'stops' && Math.abs(dy) > 34 && Math.abs(dy) > Math.abs(dx) && (!glide || dir !== Math.sign(glide.to - glide.from))) { grip.mode = 'done'; next(dir); }
+  }, { passive: false });
+  const lift = e => { if (!e.touches.length) { touching = false; grip = null; } }; addEventListener('touchend', lift, quiet); addEventListener('touchcancel', lift, quiet);
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || (e.key === ' ' && e.target.closest('a, button'))) return;
+    const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], end = { Home: 0, End: stops.length - 1 }[e.key];
+    if (end !== undefined) { if (!lost) { e.preventDefault(); go(end); } return; } if (!dir || native(dir)) return;
+    e.preventDefault(); if (!glide && now() - freeAt > (e.repeat ? 0.6 : 0)) next(dir);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-step]'), a = e.target.closest('a[href^="#"]:not(.skip)'); if (lost || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (b) { go(stops.findIndex(s => s.m && s.m.steps[s.j] === b)); return; } if (!a) return;
+    const id = a.getAttribute('href').slice(1), el = document.getElementById(id), i = id === 'main' ? 0 : stops.findIndex(s => s.m && s.m.el.contains(el)); if (i < 0) return;
+    e.preventDefault(); try { history.pushState(null, '', '#' + id); } catch (x) {} go(i); const h = stops[i].m.el.querySelector('h1, h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  });
   function progress(y) {
     let i = 0; while (i < marks.length - 1 && y >= marks[i + 1].top) i++;
     const m = marks[i], p = clamp((y - m.top) / Math.max(1, m.len)), pp = i ? p : 0.5 + p * 0.5, prev = i ? marks[i - 1].k : m.k, next = i < marks.length - 1 ? marks[i + 1].k : m.k;
@@ -770,7 +819,7 @@ html { scroll-behavior: smooth; }
     if (lost) return; requestAnimationFrame(frame);
     const t = ms / 1000, real = last ? t - last : 1 / 60; last = t; const dt = clamp(real, 0.001, 1 / 30);
     if (real < 0.2 && ++frames > 90) { slow = mix(slow, real > 0.0235 ? 1 : 0, 0.02); if (slow > 0.6 && quality > 0.55) { quality *= 0.86; count = Math.round(count * 0.82); slow = 0; frames = 30; size(true); } }
-    const y = scrollY, g = progress(y), below = foot.getBoundingClientRect().top; root.classList.toggle('end', below < vh * 0.75); if (below < -vh * 0.1) return;
+    move(t); const y = scrollY, g = progress(y), below = foot.getBoundingClientRect().top; root.classList.toggle('end', below < vh * 0.75); if (below < -vh * 0.1) return;
     const wind = clamp((y - lastY) / vh / dt, -6, 6); lastY = y; sv = mix(sv, wind, 1 - Math.exp(-dt * 9)); const push = 1 + Math.min(7, Math.abs(sv) * 2.6);
     if (calm) { sS = Math.round(g.s); sB = Math.round(g.beat); sv = 0; } else { clock += dt; F += dt * push; const e = 1 - Math.exp(-dt * 8); sS = mix(sS, g.s, e); sB = mix(sB, g.beat, e); if (Math.abs(g.s - sS) < 0.0005) sS = g.s; }
     if (g.i !== beat) { beat = g.i; if (!calm && beat > 1) shock(0, 0, 0.32); }
@@ -816,8 +865,8 @@ html { scroll-behavior: smooth; }
   const face = document.fonts && document.fonts.load ? Promise.all(['condensed', 'extra-condensed'].map(s => document.fonts.load(`800 ${s} 100px Archivo`, 'Swartberg'))) : Promise.resolve();
   Promise.race([face, new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
     size(true); lastY = scrollY; const g = progress(scrollY); sS = g.s; sB = g.beat; beat = g.i; root.classList.add('running');
-    addEventListener('resize', () => size(false)); addEventListener('load', measure); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    window.field = { get info() { return { count, quality, slow, sS, sB, tall, D, W, H, act: hand.act, hold: hand.hold, plane, calm }; } };
+    addEventListener('resize', () => { const i = !glide && scrollY < ends() - 2 ? nearest(scrollY) : -1; size(false); if (i >= 0) scrollTo({ top: stops[i].y, behavior: 'instant' }); }); addEventListener('load', measure); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.field = { get info() { return { count, quality, slow, sS, sB, tall, D, W, H, act: hand.act, hold: hand.hold, plane, calm, gliding: !!glide, stop: nearest(scrollY), stops: stops.map(s => Math.round(s.y)) }; } };
     requestAnimationFrame(frame);
   });
 })();
