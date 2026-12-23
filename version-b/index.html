@@ -166,8 +166,6 @@ main { -webkit-touch-callout: none; }
 .live .w { display: inline-block; --e: clamp(0, calc((var(--in, 1) * 1.7 - var(--i) * 0.7)), 1); --o: clamp(0, calc((var(--out, 0) * 1.5 - var(--i) * 0.5)), 1); opacity: calc(var(--e) * (1 - var(--o))); transform: translateY(calc((1 - var(--e)) * 0.75em - var(--o) * 0.75em)) rotate(calc((1 - var(--e)) * 5deg)); transform-origin: 0 100%; }
 .live .say > :not(h2) { --e: clamp(0, calc(var(--in, 1) * 2 - 1), 1); opacity: calc(var(--e) * (1 - var(--out, 0))); transform: translateY(calc((1 - var(--e)) * 26px - var(--out, 0) * 26px)); }
 .live .say > .count { --e: clamp(0, calc(var(--in, 1) * 2), 1); }
-.calm .w, .calm .say > * { transform: none !important; }
-.calm .cue { display: none; }
 
 /* first screen: the particles draw the name, so the text heading stays for screen readers */
 .first .pin { overflow: clip; display: grid; grid-template-rows: 1fr auto; }
@@ -180,22 +178,13 @@ main { -webkit-touch-callout: none; }
 .cue .finger { display: none; }
 @media (pointer: coarse) { .cue .finger { display: inline; } .cue .mouse { display: none; } }
 
-#motion { position: fixed; z-index: 8; right: max(20px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; color: #fff; border: 0; padding: 0; cursor: pointer; font: 600 0.9rem/1 var(--display); opacity: 0.55; }
-#motion:hover, #motion:focus-visible { opacity: 1; }
-#motion i { width: 12px; height: 14px; border: solid #fff; border-width: 0 4px; }
-#motion span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#motion.ask { width: auto; padding: 0 16px; background: #fff; color: #000; opacity: 1; grid-auto-flow: column; gap: 10px; top: auto; bottom: 24px; translate: none; }
-#motion.ask i { border: 0; width: 0; height: 0; border-left: 11px solid #000; border-block: 7px solid transparent; }
-#motion.ask span { position: static; width: auto; height: auto; clip-path: none; }
-.end #motion { visibility: hidden; }
-#motion[hidden] { display: none; }
 
 /* no WebGL: a plain page that reads top to bottom */
 .flat .beat, html:not(.live) .beat { padding-block: 9vh; }
 .flat .first { background: radial-gradient(circle at 50% 45%, #0c3a35 0, #000 62%); }
 .site-footer { position: relative; z-index: 2; }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { scroll-behavior: smooth; }
 @media (max-width: 900px) and (orientation: portrait) {
   .live .pin { align-items: flex-end; }
   .live .centre .pin { align-items: center; }
@@ -211,8 +200,6 @@ main { -webkit-touch-callout: none; }
   .pick4 { display: grid; grid-template-columns: 1fr 1fr; } .pick4 button { padding: 12px 10px; } #bars { height: 38px; } #bars i { height: calc(4px + 34px * var(--v, 1)); }
   #regimes .say { gap: 11px; } #regimes h2 + p { display: none; } #regimes h2 { font-size: clamp(2.1rem, 9.4vw, 4rem); }
   #stages { padding-right: 64px; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); } #stages ol { gap: 5px; } #stages li { min-width: 0; } #stages a { font-size: 0; height: 26px; padding: 9px 0 0; } #stages .now { font-size: 0.84rem; white-space: nowrap; }
-  .live.calm .pin > .wrap { padding-bottom: 104px; }
-  #motion:not(.ask) { top: auto; bottom: max(6px, env(safe-area-inset-bottom, 0px)); right: 8px; translate: none; }
 }
 @media (min-width: 901px), (orientation: landscape) { .live .top .pin { align-items: flex-start; padding-top: 15vh; } }
 @media (min-width: 901px) and (max-height: 760px) {
@@ -239,7 +226,6 @@ main { -webkit-touch-callout: none; }
 </header>
 
 <canvas id="stage" role="img" aria-label="A field of light particles that follows your pointer and changes shape as you scroll"></canvas>
-<button id="motion" type="button"><i aria-hidden="true"></i><span>Pause motion</span></button>
 
 <nav id="stages" aria-label="Stages of the process"><ol>
   <li><a href="#work">Research</a></li><li><a href="#specification">Specification</a></li><li><a href="#testing">Testing</a></li><li><a href="#validation">Validation</a></li><li><a href="#allocation">Allocation</a></li><li><a href="#oversight">Oversight</a></li>
@@ -362,8 +348,8 @@ main { -webkit-touch-callout: none; }
 (() => {
   const root = document.documentElement, canvas = document.getElementById('stage');
   const gl = root.classList.contains('live') && canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' });
-  const beats = [...document.querySelectorAll('.beat')], btn = document.getElementById('motion');
-  const flat = () => { root.classList.remove('live', 'running'); root.classList.add('flat'); btn.hidden = true; };
+  const beats = [...document.querySelectorAll('.beat')];
+  const flat = () => { root.classList.remove('live', 'running'); root.classList.add('flat'); };
   if (!gl) { flat(); return; }
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, smooth = t => t * t * (3 - 2 * t);
@@ -725,10 +711,7 @@ main { -webkit-touch-callout: none; }
   }
 
   /* ---------- motion switch ---------- */
-  const mq = matchMedia('(prefers-reduced-motion: reduce)'); let saved = null; try { saved = localStorage.getItem('motion'); } catch (e) {}
-  let calm = saved ? saved === 'off' : mq.matches;
-  const label = () => { btn.querySelector('span').textContent = calm ? 'Play motion' : 'Pause motion'; btn.classList.toggle('ask', calm); root.classList.toggle('calm', calm); };
-  btn.addEventListener('click', () => { calm = !calm; label(); try { localStorage.setItem('motion', calm ? 'off' : 'on'); } catch (e) {} }); label();
+  const calm = false;                         // the motion always runs, for every visitor
 
   /* ---------- the hand: mouse, pen or finger ---------- */
   const hand = { x: 0, y: 0, sx: 0, sy: 0, seen: -99, down: false, downAt: 0, hold: 0, act: 0, inside: false, touch: false }, trail = Array.from({ length: TRAIL }, () => [0, 0, 0]);
