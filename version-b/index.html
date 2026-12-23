@@ -138,8 +138,8 @@ main { -webkit-touch-callout: none; }
 .pick4 button:hover { border-color: #fff; } .pick4 button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
 .mix { display: grid; gap: 8px; max-width: 29rem; }
 #bars, .fams { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
-#bars { height: 52px; align-items: end; } #bars i { height: calc(4px + 48px * var(--v, 1)); transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-#bars .t { background: var(--teal); } #bars .v { background: var(--violet); } #bars .o { background: var(--orange); }
+#bars { height: 52px; align-items: end; } #bars i { height: calc(4px + 48px * var(--v, 1)); transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.8s; }
+#bars .t { background: var(--t, var(--teal)); } #bars .v { background: var(--v2, var(--violet)); } #bars .o { background: var(--o, var(--orange)); }
 .fams { font-size: 0.85rem; color: #d9d9d3; } .fams span:nth-child(1) { grid-column: span 3; } .fams span:nth-child(2) { grid-column: span 4; } .fams span:nth-child(3) { grid-column: span 2; }
 .beat .say #read { font-size: 1.02rem; font-weight: 600; color: #fff; }
 
@@ -362,7 +362,7 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
   layout(location=0) in vec3 iP; layout(location=1) in vec3 iV; layout(location=2) in vec4 iC;
   layout(location=3) in vec4 aR; layout(location=4) in vec4 aQ; layout(location=5) in vec3 aW; layout(location=6) in vec3 aG; layout(location=7) in vec4 aL; layout(location=8) in vec4 aH;
   uniform float uS, uRaw, uT, uF, uDF, uDt, uSnap, uWind, uHold, uAct, uD, uTall, uWordH, uIntro;
-  uniform vec3 uEye, uDir, uPV; uniform vec2 uHalf; uniform vec3 uTrail[${TRAIL}]; uniform vec4 uShock[4]; uniform vec4 uOrb[9]; uniform float uLit[9]; uniform float uPil[5];
+  uniform vec3 uEye, uDir, uPV; uniform vec2 uHalf; uniform vec3 uTrail[${TRAIL}]; uniform vec4 uShock[4]; uniform vec4 uOrb[9]; uniform float uLit[9]; uniform float uPil[5]; uniform vec4 uMood; uniform vec3 uPal[3];
   out vec3 vP; out vec3 vV; out vec4 vC;
   const float TAU = 6.2831853; const vec3 TEAL = vec3(0.0, 0.81, 0.73), VIO = vec3(0.58, 0.38, 0.98), ORA = vec3(1.0, 0.36, 0.14), WHI = vec3(0.86, 0.95, 0.94);
   vec3 fam(float b){ return b < 2.5 ? TEAL : b < 6.5 ? VIO : ORA; }
@@ -439,16 +439,37 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
         T = vec3(cos(a) * r, y, sin(a) * r);
       }
       T = rx(ry(T, uT * 0.08), 0.42 + loc * 0.5); T.y -= 0.1; K = 38.0; damp = 7.0;
-    } else if (k == 6) {                                               // nine strategies, each inside its limit
-      vec4 O = uOrb[int(aW.z + 0.5)]; float f = fract(aW.z * 0.37) * 2.0 - 0.6;
-      vec3 n;
-      if (cls < 0.10) { float a = q2 * TAU + uT * 0.5; n = rx(vec3(cos(a), 0.0, sin(a)), 0.5 + f) * 1.36; C = mix(fam(aW.z), WHI, 0.65); A = 0.75; }
-      else {
-        float y = 1.0 - 2.0 * q1, a = q2 * TAU + uT * (0.35 + 0.5 * abs(sin(y * 5.0 + aW.z))) * (y > 0.0 ? 1.0 : -1.0), r = sqrt(max(0.0, 1.0 - y * y));
-        n = vec3(cos(a) * r, y, sin(a) * r); n *= 1.0 + 0.05 * sin(a * 3.0 + y * 8.0 + uT); n = rz(n, f * 0.6);
-        float lit = max(0.0, dot(normalize(n), normalize(vec3(-0.5, 0.65, 0.6)))); C = mix(fam(aW.z), WHI, lit * lit * 0.55); A = 0.13 + 0.95 * lit * lit + 0.35 * pow(1.0 - min(1.0, abs(n.z)), 4.0);
+    } else if (k == 6) {                                               // nine strategies, each inside its limit; the regime changes their colour and surface
+      float id = floor(aW.z + 0.5), f = fract(id * 0.37) * 2.0 - 0.6; vec4 O = uOrb[int(id)], M = uMood; vec3 fc = uPal[id < 2.5 ? 0 : id < 6.5 ? 1 : 2], n; bool ringed = cls < 0.10;
+      float y = 1.0 - 2.0 * q1, a = q2 * TAU + uT * (0.35 + 0.5 * abs(sin(y * 5.0 + id)) * (1.0 - M.z)) * (y > 0.0 ? 1.0 : -1.0), r = sqrt(max(0.0, 1.0 - y * y)); vec3 s = vec3(cos(a) * r, y, sin(a) * r);
+      vec3 sun = normalize(vec3(-0.5, 0.65, 0.6));
+      if (ringed) {
+        float e = q2 * TAU + uT * 0.5; vec3 c = vec3(cos(e), 0.0, sin(e)); n = rx(c, 0.5 + f) * 1.36; C = mix(fc, WHI, 0.65); A = 0.75;
+        n = mix(n, rz(vec3(c.x, c.z, 0.0), id) * (1.12 + 0.34 * pow(abs(sin(e * 3.5 + uT * 0.6 + id)), 3.0) * q3), M.y);                                              // inflation: flares
+        n = mix(n, rx(c * (1.25 + 0.85 * q3) + vec3(0.0, (q4 - 0.5) * 0.34, 0.0), 0.5 + f), M.z); A *= mix(1.0, 0.35 + 0.65 * step(0.0, sin(e * 5.0 + q3 * 4.0)), M.z);  // stress: a broken ring
+        n = mix(n, q3 < 0.5 ? rx(c, 0.35) * 1.34 : rx(c, -0.55) * 1.62, M.w);                                                                                           // recovery: two whole rings
+        C = mix(C, fc, 0.55 * (M.y + M.z));
+      } else {
+        n = rz(s * (1.0 + 0.05 * sin(a * 3.0 + y * 8.0 + uT)), f * 0.6);
+        float lit = max(0.0, dot(normalize(n), sun)), rim = pow(1.0 - min(1.0, abs(n.z)), 4.0); C = mix(fc, WHI, lit * lit * 0.55); A = 0.13 + 0.95 * lit * lit + 0.35 * rim;
+        A *= mix(1.0, 0.45 + 0.85 * smoothstep(-0.3, 0.6, sin(y * 15.0 + 0.5 * sin(a * 2.0) + id)), M.x);                                                               // calm: smooth bands
+        if (M.y > 0.004) {                                             // inflation: a swollen, molten surface with embers that rise
+          float h = sin(3.4 * s.x + uT * 0.9 + id) + sin(4.4 * s.y - uT * 0.7) + sin(3.9 * s.z + uT * 0.8 + id * 2.0), vein = pow(1.0 - abs(sin(h * 1.9)), 5.0); vec3 m = s * (1.06 + 0.065 * h); float al = 0.10 + 1.25 * vein + 0.30 * rim, u = fract(q3 + uT * 0.30 * (0.6 + 0.8 * aR.y));
+          if (q4 < 0.15) { m = vec3(m.x * (1.0 - 0.45 * u), m.y * (1.0 - u) + u * (1.9 + 0.4 * sin(id)), m.z * (1.0 - 0.45 * u)); al = 1.1 * (1.0 - u) * smoothstep(0.0, 0.08, u); wrap = M.y > 0.5 && u < uDt * 0.45; }
+          n = mix(n, m, M.y); C = mix(C, mix(fc * 0.85, vec3(1.0, 0.90, 0.55), vein * 0.85), M.y); A = mix(A, al, M.y);
+        }
+        if (M.z > 0.004) {                                             // stress: the shell breaks into hard pieces around a hot core
+          vec3 cell = floor(s * 1.75 + 0.5 + 0.21 * id), cn = normalize(cell - 0.21 * id + 0.013); float b = h1(dot(cell, vec3(1.0, 5.3, 9.7)) + id), b2 = h1(b * 7.0 + 1.0);
+          vec3 m = s * 0.80 + cn * (0.12 + 0.62 * b * b * (0.75 + 0.25 * sin(uT * 1.1 + b * 40.0))); m += 0.022 * vec3(sin(uT * 19.0 + b * 60.0), cos(uT * 23.0 + b * 90.0), 0.0); vec3 c = mix(fc, WHI, 0.65 * b2 * b2); float al = 0.10 + 0.95 * b2 * b2 + 0.25 * max(0.0, dot(cn, sun));
+          if (q4 < 0.16) { m = s * (0.40 + 0.05 * sin(uT * 6.0 + id)); c = vec3(1.0, 0.10, 0.13); al = 1.0; }
+          n = mix(n, rz(m, f * 0.6), M.z); C = mix(C, c, M.z); A = mix(A, al, M.z);
+        }
+        if (M.w > 0.004) {                                             // recovery: an open grid that light builds again from below
+          float yy = y, e = q2 * TAU; if (q3 < 0.5) yy = floor(q1 * 9.0) / 8.0 * 1.84 - 0.92; else e = floor(q2 * 14.0) / 14.0 * TAU; e += uT * 0.35; float rr = sqrt(max(0.0, 1.0 - yy * yy)), build = exp(-pow((yy - (fract(uT * 0.22 + id * 0.11) * 3.2 - 1.6)) * 3.4, 2.0));
+          n = mix(n, rz(vec3(cos(e) * rr, yy, sin(e) * rr), f * 0.6), M.w); C = mix(C, mix(fc, WHI, 0.75 * build), M.w); A = mix(A, 0.30 + 0.25 * rim + 1.5 * build, M.w);
+        }
       }
-      A *= uLit[int(aW.z + 0.5)]; T = O.xyz + n * O.w; K = 32.0; damp = 7.0;
+      A *= uLit[int(id)]; T = O.xyz + n * O.w; K = 32.0 + 14.0 * M.z; damp = 7.0;
     } else if (k == 7) {                                               // nine strands that wind into one
       float b = floor(q1 * 8.999), rate = 0.040 + 0.022 * aR.y, u = fract(q2 + uF * rate), c = smoothstep(0.02, 0.60, u); wrap = u < uDF * rate * 1.02;
       float a = b / 9.0 * TAU + u * 2.0 + c * c * 9.0 - uT * 0.22, r = mix(3.7, 0.36, c), th = mix(0.15, 0.13, c) * sqrt(q3), aa = q4 * TAU + u * 22.0;
@@ -739,11 +760,13 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
   const num = document.querySelector('[data-count]'), foot = document.querySelector('.site-footer');
   // the lines and their size in each regime: the public example on the current site
   const ALLOC = [[1, 0.5, 0, 0.5], [0.5, 0.5, 0.5, 1], [1, 0.5, 0, 1], [1, 1, 1, 0.5], [1, 1, 0.5, 0], [0.5, 1, 1, 0.5], [0.5, 0.5, 1, 1], [1, 1, 0.5, 1], [1, 1, 1, 1]];
+  // each regime has its own look for the planets: three family colours, and a surface (bands, molten, broken, grid)
+  const PAL = [[0, 0.81, 0.73, 0.58, 0.38, 0.98, 1, 0.36, 0.14], [1, 0.70, 0.12, 1, 0.24, 0.10, 0.96, 0.16, 0.46], [0.62, 0.84, 1, 0.24, 0.42, 1, 0.74, 0.70, 0.86], [0.14, 0.86, 0.46, 0, 0.66, 0.98, 0.98, 0.84, 0.36]], pal = PAL[0].slice(), mood = [0, 0, 0, 0];
   let regime = -1, stage = -1, deep = 0, open = 0; const stages = document.getElementById('stages'), stageLinks = [...stages.querySelectorAll('a')], bars = [...document.querySelectorAll('#bars i')], read = document.getElementById('read');
   function setStep(m, j) {
     if (j === m.step) return; const first = m.step < 0; m.step = j; m.steps.forEach((b, n) => { b.setAttribute(m.el.id === 'regimes' ? 'aria-pressed' : 'aria-expanded', String(n === j)); (b.closest('li') || b).classList.toggle('now', n === j); });
-    if (m.el.id === 'regimes') { const v = ALLOC.map(a => a[j]), c = x => v.filter(y => y === x).length; bars.forEach((b, n) => b.style.setProperty('--v', v[n])); read.textContent = `${m.steps[j].textContent}: ${c(1)} lines on, ${c(0.5)} at half size, ${c(0) || 'none'} off`; }
-    if (!first && !calm) shock(0, 0, 0.22);
+    if (m.el.id === 'regimes') { ['--t', '--v2', '--o'].forEach((n, i) => m.el.style.setProperty(n, `rgb(${PAL[j].slice(i * 3, i * 3 + 3).map(x => Math.round(255 * Math.pow(x, 0.8)))})`)); const v = ALLOC.map(a => a[j]), c = x => v.filter(y => y === x).length; bars.forEach((b, n) => b.style.setProperty('--v', v[n])); read.textContent = `${m.steps[j].textContent}: ${c(1)} lines on, ${c(0.5)} at half size${c(0) ? `, ${c(0)} off` : ''}`; }
+    if (!first && !calm) shock(0, 0, m.el.id === 'regimes' ? 0.4 : 0.22);
   }
   /* ---------- checkpoints: one scroll, swipe or key moves to the next one and stops there ---------- */
   let stops = [], glide = null, freeAt = 0, restY = -1, movedAt = 0, touching = false;
@@ -836,13 +859,14 @@ html { scroll-behavior: smooth; } .beat :is(h1, h2):focus { outline: none; }
     trail[0] = hit; for (let i = 1; i < TRAIL; i++) { const e = 1 - Math.exp(-dt * 26); trail[i] = trail[i].map((v, j) => mix(v, trail[i - 1][j], e)); }
     deep = mix(deep, marks[g.i].el.matches('.long, .list, .last, #about-beat') ? 1 : 0, calm ? 1 : 1 - Math.exp(-dt * 4)); open = mix(open, regime < 0 ? 0 : 1, calm ? 1 : 1 - Math.exp(-dt * 3));
     { const m = marks[g.i], on = m.el.id === 'standards-beat'; for (let i = 0; i < 5; i++) pil[i] = mix(pil[i], on ? (m.step === i ? 1 : 0) : 0.4, calm ? 1 : 1 - Math.exp(-dt * 5)); } if (clock > 1.8 || calm || sS > 7) people(small ? 260 : 420);
-    for (let i = 0; i < 9; i++) { level[i] = mix(level[i], regime < 0 ? 1 : ALLOC[i][regime], calm ? 1 : 1 - Math.exp(-dt * 3.5)); lit[i] = 0.16 + 0.84 * level[i]; }
+    for (let i = 0; i < 9; i++) { level[i] = mix(level[i], regime < 0 ? 1 : ALLOC[i][regime], calm ? 1 : 1 - Math.exp(-dt * 3.5)); lit[i] = regime < 0 ? 0.16 + 0.84 * level[i] : 0.06 + 0.94 * Math.pow(level[i], 0.8); }
+    { const e = 1 - Math.exp(-dt * 3.2), q = PAL[Math.max(0, regime)]; for (let i = 0; i < 4; i++) mood[i] = mix(mood[i], i === regime ? 1 : 0, e); for (let i = 0; i < 9; i++) pal[i] = mix(pal[i], q[i], e); }
     for (let i = 0; i < 9; i++) { const a = (i * 4 % 9) / 9 * TAU + clock * 0.14, k = tall ? mix(0.80, 0.66, open) : 1.0, r = 3.2 * k, z = Math.sin(a) * r; orbs.set([Math.cos(a) * r, -z * 0.62 + Math.sin(i * 2.4 + clock * 0.5) * 0.16, z * 0.78, SIZE[i] * k * 0.84 * (0.40 + 0.60 * level[i]) * (0.92 + 0.08 * Math.sin(clock * 0.8 + i))], i * 4); }
 
     /* simulate */
     const u = sim.u, f1 = (l, v) => gl.uniform1f(l, v); gl.useProgram(sim.p);
     f1(u.uS, sS); f1(u.uRaw, sB); f1(u.uT, clock); f1(u.uF, F); f1(u.uDF, dt * push); f1(u.uDt, calm ? 1 / 60 : dt); f1(u.uSnap, calm ? 1 : 0); f1(u.uWind, clamp(sv * 11, -34, 34)); f1(u.uHold, hand.hold); f1(u.uAct, hand.act); f1(u.uD, D); f1(u.uTall, tall); f1(u.uWordH, tall ? 0.2 : 0.15); f1(u.uIntro, 0.10 + 0.90 * smooth(clamp((clock + 0.25) / 1.7)));
-    gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uDir, dir.map(v => v / dl)); gl.uniform3fv(u.uPV, pv); gl.uniform2f(u.uHalf, halfW, halfH); gl.uniform3fv(u.uTrail, trail.flat()); gl.uniform4fv(u.uShock, shocks); gl.uniform4fv(u.uOrb, orbs); gl.uniform1fv(u.uLit, lit); gl.uniform1fv(u.uPil, pil);
+    gl.uniform3fv(u.uEye, cam.eye); gl.uniform3fv(u.uDir, dir.map(v => v / dl)); gl.uniform3fv(u.uPV, pv); gl.uniform2f(u.uHalf, halfW, halfH); gl.uniform3fv(u.uTrail, trail.flat()); gl.uniform4fv(u.uShock, shocks); gl.uniform4fv(u.uOrb, orbs); gl.uniform1fv(u.uLit, lit); gl.uniform1fv(u.uPil, pil); gl.uniform4fv(u.uMood, mood); gl.uniform3fv(u.uPal, pal);
     gl.enable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(vaoS[cur]); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfs[1 - cur]); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); cur = 1 - cur;
 
     /* draw the light */
